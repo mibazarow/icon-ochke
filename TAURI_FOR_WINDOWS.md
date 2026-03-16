@@ -59,11 +59,11 @@ cargo tauri --version
 ## Клонирование репозитория
 
 ```powershell
-git clone https://github.com/iconify/iconify.git
-cd iconify
+git clone https://gitverse.ru/mibazarow/icon-ochke.git
+cd icon-ochke
 ```
 
-> Если репо приватное или локальное — скопировать папку `TAURI2_APP/` и `icon-sets/` на Windows-машину любым способом (USB, scp, архив).
+> Если нет доступа к сети — скопировать папку `TAURI2_APP/` и `icon-sets/` на Windows-машину любым способом (USB, scp, архив).
 
 ### Структура, которая должна существовать перед сборкой
 
@@ -88,13 +88,9 @@ iconify/
         └── *.json              ← ~229 файлов, ~400 MB, данные иконок
 ```
 
-**Критично:** папка `icon-sets/` должна находиться в `iconify/icon-sets/` — именно на неё ссылается `tauri.conf.json` через относительный путь `../../icon-sets/`.  
-Если `icon-sets/` отсутствует — клонировать отдельно:
+**Критично:** папка `icon-sets/` должна находиться в `icon-ochke/icon-sets/` — именно на неё ссылается `tauri.conf.json` через относительный путь `../../icon-sets/`.
 
-```powershell
-cd iconify
-git clone https://github.com/iconify/icon-sets.git icon-sets
-```
+> Все ~229 JSON-файлов уже включены в репозиторий (`git clone` их привезёт автоматически). Отдельно клонировать ничего не нужно.
 
 ---
 
