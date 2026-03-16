@@ -1,0 +1,43 @@
+{
+	"name": "iconify",
+	"private": true,
+	"packageManager": "pnpm@10.32.1",
+	"description": "The most versatile icon framework",
+	"author": "Vjacheslav Trushkin <cyberalien@gmail.com> (https://iconify.design)",
+	"license": "MIT",
+	"bugs": "https://github.com/iconify/iconify/issues",
+	"homepage": "https://iconify.design/",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/iconify/iconify.git"
+	},
+	"scripts": {
+		"clean": "rm -rf node_modules */*/node_modules */*/lib */*/dist",
+		"lint": "pnpm recursive --workspace-concurrency=1 --filter \"./(packages|iconify-icon|components|components-css|plugins)/**\" run lint",
+		"build": "pnpm recursive --workspace-concurrency=1 --filter \"./(packages|iconify-icon|components|components-css|plugins)/**\" run build",
+		"test": "pnpm recursive --workspace-concurrency=1 --filter \"./(packages|iconify-icon|components|components-css|plugins)/**\" run test"
+	},
+	"dependencies": {},
+	"devDependencies": {
+		"@eslint/eslintrc": "^3.3.5",
+		"@eslint/js": "^9.39.4",
+		"@types/jest": "^30.0.0",
+		"@types/node": "^25.5.0",
+		"@typescript-eslint/eslint-plugin": "^8.57.0",
+		"eslint": "^9.39.4",
+		"globals": "^17.4.0",
+		"tsdown": "^0.20.3",
+		"typescript": "^5.9.3",
+		"vite": "^7.3.1",
+		"vitest": "^4.1.0"
+	},
+	"pnpm": {
+		"packageExtensions": {
+			"tsutils": {
+				"peerDependencies": {
+					"typescript": "*"
+				}
+			}
+		}
+	}
+}

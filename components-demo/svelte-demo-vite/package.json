@@ -1,0 +1,21 @@
+{
+	"name": "@iconify-demo/svelte-vite",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"serve": "vite preview",
+		"check": "svelte-check --tsconfig ./tsconfig.json"
+	},
+	"devDependencies": {
+		"@iconify/svelte": "workspace:*",
+		"@sveltejs/vite-plugin-svelte": "^6.2.4",
+		"@tsconfig/svelte": "^5.0.8",
+		"svelte": "^5.53.12",
+		"svelte-check": "^4.4.5",
+		"svelte-preprocess": "^6.0.3",
+		"tslib": "^2.8.1"
+	}
+}
