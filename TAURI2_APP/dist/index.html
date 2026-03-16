@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Iconify Offline Explorer</title>
+		<style>
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+			:root {
+				--bg: #0f1117;
+				--surface: #1c1f2e;
+				--border: #2d3150;
+				--accent: #6c63ff;
+				--accent2: #4dd0e1;
+				--text: #e8eaf6;
+				--muted: #8892b0;
+				--white: #fff;
+				--radius: 10px;
+				--icon-size: 52px;
+			}
+			body {
+				background: var(--bg);
+				color: var(--text);
+				font-family: 'Segoe UI', system-ui, sans-serif;
+				min-height: 100vh;
+			}
+			a {
+				color: var(--accent);
+				text-decoration: none;
+			}
+
+			/* ─── Top Bar ─────────────────────────────── */
+			header {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				padding: 12px 20px;
+				background: var(--surface);
+				border-bottom: 1px solid var(--border);
+				position: sticky;
+				top: 0;
+				z-index: 100;
+			}
+			.logo {
+				font-size: 20px;
+				font-weight: 700;
+				white-space: nowrap;
+				color: var(--white);
+			}
+			.logo span {
+				color: var(--accent);
+			}
+			#search {
+				flex: 1;
+				max-width: 460px;
+				padding: 8px 14px;
+				background: #252840;
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				color: var(--text);
+				font-size: 14px;
+				outline: none;
+				transition: border-color 0.2s;
+			}
+			#search:focus {
+				border-color: var(--accent);
+			}
+			#search::placeholder {
+				color: var(--muted);
+			}
+			.header-info {
+				margin-left: auto;
+				font-size: 12px;
+				color: var(--muted);
+				white-space: nowrap;
+			}
+
+			/* ─── Layout ──────────────────────────────── */
+			.layout {
+				display: flex;
+				height: calc(100vh - 57px);
+			}
+			aside {
+				width: 240px;
+				flex-shrink: 0;
+				overflow-y: auto;
+				background: var(--surface);
+				border-right: 1px solid var(--border);
+				padding: 8px 0;
+			}
+			main {
+				flex: 1;
+				overflow-y: auto;
+				padding: 16px;
+			}
+
+			/* ─── Sidebar ─────────────────────────────── */
+			.cat-header {
+				padding: 6px 16px;
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				color: var(--muted);
+				font-weight: 600;
+				margin-top: 6px;
+			}
+			.collection-item {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				padding: 7px 16px;
+				cursor: pointer;
+				transition: background 0.15s;
+				border-left: 3px solid transparent;
+				font-size: 13px;
+			}
+			.collection-item:hover {
+				background: rgba(108, 99, 255, 0.12);
+			}
+			.collection-item.active {
+				background: rgba(108, 99, 255, 0.2);
+				border-left-color: var(--accent);
+				color: var(--white);
+				font-weight: 600;
+			}
+			.coll-name {
+				flex: 1;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.coll-count {
+				font-size: 11px;
+				color: var(--muted);
+				flex-shrink: 0;
+			}
+			.sidebar-filter {
+				padding: 8px 12px;
+				position: sticky;
+				top: 0;
+				background: var(--surface);
+				z-index: 1;
+			}
+			.sidebar-filter input {
+				width: 100%;
+				padding: 6px 10px;
+				background: #252840;
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				color: var(--text);
+				font-size: 12px;
+				outline: none;
+			}
+			.sidebar-filter input:focus {
+				border-color: var(--accent);
+			}
+			.sidebar-filter input::placeholder {
+				color: var(--muted);
+			}
+
+			/* ─── Main area ───────────────────────────── */
+			.toolbar {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				margin-bottom: 14px;
+				flex-wrap: wrap;
+			}
+			.toolbar h2 {
+				font-size: 16px;
+				font-weight: 700;
+				color: var(--white);
+			}
+			.toolbar .meta {
+				font-size: 12px;
+				color: var(--muted);
+			}
+			.size-btns {
+				display: flex;
+				gap: 4px;
+				margin-left: auto;
+			}
+			.size-btn {
+				padding: 5px 10px;
+				font-size: 12px;
+				background: transparent;
+				border: 1px solid var(--border);
+				color: var(--muted);
+				border-radius: 6px;
+				cursor: pointer;
+				transition: all 0.15s;
+			}
+			.size-btn.active,
+			.size-btn:hover {
+				background: var(--accent);
+				color: #fff;
+				border-color: var(--accent);
+			}
+
+			/* ─── Icon Grid ───────────────────────────── */
+			#grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+				gap: 8px;
+			}
+			#grid.large {
+				grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+			}
+			#grid.small {
+				grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+			}
+
+			.tile {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				padding: 10px 4px 8px;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: var(--radius);
+				cursor: pointer;
+				transition:
+					border-color 0.15s,
+					background 0.15s,
+					transform 0.1s;
+				gap: 6px;
+			}
+			.tile:hover {
+				border-color: var(--accent);
+				background: #212438;
+				transform: translateY(-2px);
+			}
+			.tile:active {
+				transform: scale(0.96);
+			}
+			.tile svg {
+				width: var(--icon-size);
+				height: var(--icon-size);
+			}
+			.tile .iname {
+				font-size: 10px;
+				color: var(--muted);
+				text-align: center;
+				word-break: break-all;
+				line-height: 1.3;
+				overflow: hidden;
+				max-height: 2.6em;
+			}
+
+			/* sentinel for intersection observer */
+			#sentinel {
+				height: 40px;
+			}
+
+			/* ─── Empty / Loading states ──────────────── */
+			.state-msg {
+				text-align: center;
+				padding: 60px 20px;
+				color: var(--muted);
+				font-size: 15px;
+			}
+			.spinner {
+				width: 36px;
+				height: 36px;
+				border: 3px solid var(--border);
+				border-top-color: var(--accent);
+				border-radius: 50%;
+				animation: spin 0.7s linear infinite;
+				margin: 0 auto 16px;
+			}
+			@keyframes spin {
+				to {
+					transform: rotate(360deg);
+				}
+			}
+
+			/* ─── Modal ───────────────────────────────── */
+			.overlay {
+				position: fixed;
+				inset: 0;
+				display: none;
+				align-items: center;
+				justify-content: center;
+				background: rgba(0, 0, 0, 0.7);
+				z-index: 200;
+			}
+			.overlay.open {
+				display: flex;
+			}
+			.modal {
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				width: min(680px, 96vw);
+				max-height: 90vh;
+				overflow: auto;
+				padding: 20px;
+				display: flex;
+				flex-direction: column;
+				gap: 16px;
+			}
+			.modal-head {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-start;
+				gap: 8px;
+			}
+			.modal-title {
+				font-size: 16px;
+				font-weight: 700;
+				color: var(--white);
+				word-break: break-all;
+			}
+			.modal-close {
+				background: transparent;
+				border: none;
+				color: var(--muted);
+				font-size: 22px;
+				cursor: pointer;
+				line-height: 1;
+				padding: 2px 6px;
+			}
+			.modal-close:hover {
+				color: var(--white);
+			}
+			.modal-preview {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: #252840;
+				border-radius: 8px;
+				padding: 24px;
+			}
+			.modal-preview svg {
+				width: 80px;
+				height: 80px;
+			}
+			.modal-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+			}
+			.btn {
+				padding: 8px 16px;
+				border: none;
+				border-radius: 7px;
+				cursor: pointer;
+				font-size: 13px;
+				font-weight: 600;
+				transition: opacity 0.15s;
+			}
+			.btn:hover {
+				opacity: 0.85;
+			}
+			.btn-primary {
+				background: var(--accent);
+				color: #fff;
+			}
+			.btn-secondary {
+				background: #2d3150;
+				color: var(--text);
+			}
+			.btn-success {
+				background: #1b8a5a;
+				color: #fff;
+			}
+			.modal-code {
+				background: #0e1019;
+				border-radius: 8px;
+				padding: 12px;
+				overflow: auto;
+			}
+			.modal-code pre {
+				font-size: 12px;
+				font-family: 'JetBrains Mono', monospace;
+				color: #c8d3f5;
+				margin: 0;
+				word-break: break-all;
+				white-space: pre-wrap;
+			}
+			.copy-row {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				flex-wrap: wrap;
+			}
+			.code-tag {
+				background: #0e1019;
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				padding: 6px 12px;
+				font-size: 12px;
+				font-family: monospace;
+				color: #c8d3f5;
+				flex: 1;
+				overflow: auto;
+				white-space: nowrap;
+			}
+			.tag {
+				display: inline-block;
+				padding: 2px 7px;
+				border-radius: 4px;
+				font-size: 10px;
+				background: rgba(108, 99, 255, 0.2);
+				color: var(--accent);
+				margin-left: 6px;
+			}
+
+			/* ─── Scrollbar ───────────────────────────── */
+			::-webkit-scrollbar {
+				width: 6px;
+				height: 6px;
+			}
+			::-webkit-scrollbar-track {
+				background: transparent;
+			}
+			::-webkit-scrollbar-thumb {
+				background: var(--border);
+				border-radius: 3px;
+			}
+			::-webkit-scrollbar-thumb:hover {
+				background: var(--accent);
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<div class="logo">
+				ИКОН<span style="color: #e53935">-ОЧКЕ</span>
+			</div>
+			<input
+				id="search"
+				type="search"
+				placeholder="Поиск иконок…"
+				autocomplete="off"
+			/>
+			<div class="header-info" id="header-info">Загрузка…</div>
+		</header>
+
+		<div class="layout">
+			<aside id="sidebar">
+				<div class="sidebar-filter">
+					<input
+						id="coll-search"
+						placeholder="Фильтр наборов…"
+						autocomplete="off"
+					/>
+				</div>
+				<div id="coll-list"></div>
+			</aside>
+			<main id="main">
+				<div class="state-msg">
+					<div class="spinner"></div>
+					Загрузка наборов…
+				</div>
+			</main>
+		</div>
+
+		<!-- Modal -->
+		<div class="overlay" id="overlay">
+			<div class="modal" id="modal">
+				<div class="modal-head">
+					<div>
+						<div class="modal-title" id="m-title"></div>
+						<div
+							style="
+								font-size: 12px;
+								color: var(--muted);
+								margin-top: 4px;
+							"
+							id="m-sub"
+						></div>
+					</div>
+					<button class="modal-close" id="m-close" title="Закрыть">
+						×
+					</button>
+				</div>
+				<div class="modal-preview" id="m-preview"></div>
+				<div class="copy-row">
+					<span style="font-size: 12px; color: var(--muted)"
+						>Имя:</span
+					>
+					<code class="code-tag" id="m-name-tag"></code>
+					<button class="btn btn-secondary" id="m-copy-name">
+						Скопировать имя
+					</button>
+				</div>
+				<div class="copy-row">
+					<span style="font-size: 12px; color: var(--muted)"
+						>HTML:</span
+					>
+					<code class="code-tag" id="m-html-tag"></code>
+					<button class="btn btn-secondary" id="m-copy-html">
+						Скопировать HTML
+					</button>
+				</div>
+				<div class="modal-actions">
+					<button class="btn btn-primary" id="m-copy-svg">
+						Копировать SVG
+					</button>
+					<button class="btn btn-success" id="m-dl-svg">
+						Скачать SVG
+					</button>
+					<button class="btn btn-secondary" id="m-dl-png">
+						Скачать PNG 256×256
+					</button>
+				</div>
+				<div class="modal-code">
+					<pre id="m-code"></pre>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			// ─────────────────────────────────────────────────────────────
+			// Tauri adapter — resolves asset:// URLs for bundled resources
+			// Falls back to plain fetch paths when running in a browser.
+			// ─────────────────────────────────────────────────────────────
+			let BASE = '/icon-sets/json';
+			let _collectionsUrl = '/icon-sets/collections.json';
+
+			async function _resolveTauriPaths() {
+				if (!window.__TAURI__) return;
+				const resDir = await window.__TAURI__.path.resourceDir();
+				const base = resDir.replace(/[\/\\]*$/, '');
+				const cvt = window.__TAURI__.core.convertFileSrc;
+				_collectionsUrl = cvt(base + '/icon-sets/collections.json');
+				BASE = cvt(base + '/icon-sets/json');
+			}
+
+			// ─────────────────────────────────────────────────────────────
+			// Config & state
+			// ─────────────────────────────────────────────────────────────
+			let collections = {}; // { prefix: { name, total, category, … } }
+			let categories = {}; // { catName: [prefix, …] }
+
+			let currentPrefix = null;
+			let currentIcons = {}; // name → iconData (from loaded JSON)
+			let currentAliases = {};
+			let currentW = 24;
+			let currentH = 24;
+			let filteredNames = []; // after search/filter
+			let renderedCount = 0;
+			const PAGE = 80;
+
+			let searchTimer = null;
+			let iconSize = 'medium'; // small | medium | large
+
+			// ─────────────────────────────────────────────────────────────
+			// Boot
+			// ─────────────────────────────────────────────────────────────
+			(async () => {
+				await _resolveTauriPaths();
+				try {
+					const res = await fetch(_collectionsUrl);
+					if (!res.ok) throw new Error('collections.json not found');
+					collections = await res.json();
+					buildCategories();
+					renderSidebar();
+					document.getElementById('header-info').textContent =
+						Object.keys(collections).length +
+						' наборов · ' +
+						Object.values(collections)
+							.reduce((a, c) => a + (c.total || 0), 0)
+							.toLocaleString() +
+						' иконок';
+					// load first collection
+					const first = Object.keys(collections)[0];
+					if (first) loadCollection(first);
+				} catch (e) {
+					document.getElementById('main').innerHTML =
+						`<div class="state-msg">Ошибка загрузки: ${e.message}<br>Убедитесь, что сервер запущен из корня репозитория.<br><code>python3 -m http.server 5173</code></div>`;
+				}
+			})();
+
+			// ─────────────────────────────────────────────────────────────
+			// Sidebar
+			// ─────────────────────────────────────────────────────────────
+			function buildCategories() {
+				categories = {};
+				for (const [prefix, meta] of Object.entries(collections)) {
+					const cat = meta.category || 'Другие';
+					if (!categories[cat]) categories[cat] = [];
+					categories[cat].push(prefix);
+				}
+			}
+
+			function renderSidebar(filter = '') {
+				const f = filter.toLowerCase();
+				const list = document.getElementById('coll-list');
+				list.innerHTML = '';
+				for (const [cat, prefixes] of Object.entries(categories)) {
+					const visible = prefixes.filter((p) => {
+						const m = collections[p];
+						return (
+							!f ||
+							m.name.toLowerCase().includes(f) ||
+							p.includes(f)
+						);
+					});
+					if (!visible.length) continue;
+					const header = document.createElement('div');
+					header.className = 'cat-header';
+					header.textContent = cat;
+					list.appendChild(header);
+					for (const prefix of visible) {
+						const meta = collections[prefix];
+						const el = document.createElement('div');
+						el.className =
+							'collection-item' +
+							(prefix === currentPrefix ? ' active' : '');
+						el.dataset.prefix = prefix;
+						el.innerHTML = `
+        <span class="coll-name" title="${meta.name}">${meta.name}</span>
+        <span class="coll-count">${(meta.total || 0).toLocaleString()}</span>
+      `;
+						el.addEventListener('click', () =>
+							loadCollection(prefix)
+						);
+						list.appendChild(el);
+					}
+				}
+			}
+
+			document
+				.getElementById('coll-search')
+				.addEventListener('input', (e) => {
+					renderSidebar(e.target.value.trim());
+				});
+
+			// ─────────────────────────────────────────────────────────────
+			// Load collection JSON dynamically
+			// ─────────────────────────────────────────────────────────────
+			async function loadCollection(prefix) {
+				currentPrefix = prefix;
+				renderedCount = 0;
+				filteredNames = [];
+				document.getElementById('search').value = '';
+
+				// mark active in sidebar
+				document.querySelectorAll('.collection-item').forEach((el) => {
+					el.classList.toggle('active', el.dataset.prefix === prefix);
+				});
+				// scroll active into view
+				const active = document.querySelector(
+					'.collection-item.active'
+				);
+				if (active) active.scrollIntoView({ block: 'nearest' });
+
+				setMainLoading(prefix);
+
+				try {
+					const res = await fetch(`${BASE}/${prefix}.json`);
+					if (!res.ok) throw new Error(`HTTP ${res.status}`);
+					const data = await res.json();
+
+					currentIcons = data.icons || {};
+					currentAliases = data.aliases || {};
+					currentW = data.width || 24;
+					currentH = data.height || 24;
+
+					// resolve aliases
+					for (const [alias, info] of Object.entries(
+						currentAliases
+					)) {
+						const parent = currentIcons[info.parent];
+						if (parent)
+							currentIcons[alias] = {
+								...parent,
+								...info,
+								isAlias: true,
+							};
+					}
+
+					applyFilter('');
+				} catch (e) {
+					document.getElementById('main').innerHTML =
+						`<div class="state-msg">Не удалось загрузить ${prefix}: ${e.message}</div>`;
+				}
+			}
+
+			function setMainLoading(prefix) {
+				const meta = collections[prefix] || {};
+				document.getElementById('main').innerHTML = `
+    <div class="toolbar">
+      <h2>${meta.name || prefix}</h2>
+      <span class="meta">${(meta.total || 0).toLocaleString()} иконок${meta.license ? ' · ' + meta.license.title : ''}</span>
+    </div>
+    <div class="state-msg"><div class="spinner"></div>Загрузка…</div>
+  `;
+			}
+
+			// ─────────────────────────────────────────────────────────────
+			// Filter + render
+			// ─────────────────────────────────────────────────────────────
+			function applyFilter(query) {
+				const q = query.toLowerCase().trim();
+				const names = Object.keys(currentIcons);
+				filteredNames = q ? names.filter((n) => n.includes(q)) : names;
+				renderedCount = 0;
+				renderGrid(true);
+			}
+
+			function renderGrid(reset = false) {
+				const meta = collections[currentPrefix] || {};
+				const main = document.getElementById('main');
+
+				if (reset) {
+					main.innerHTML = `
+      <div class="toolbar">
+        <h2>${meta.name || currentPrefix}</h2>
+        <span class="meta" id="count-label">${filteredNames.length.toLocaleString()} иконок</span>
+        <div class="size-btns">
+          <button class="size-btn ${iconSize === 'small' ? 'active' : ''}" data-size="small">S</button>
+          <button class="size-btn ${iconSize === 'medium' ? 'active' : ''}" data-size="medium">M</button>
+          <button class="size-btn ${iconSize === 'large' ? 'active' : ''}" data-size="large">L</button>
+        </div>
+      </div>
+      <div id="grid" class="${iconSize}"></div>
+      <div id="sentinel"></div>
+    `;
+					main.querySelectorAll('.size-btn').forEach((btn) =>
+						btn.addEventListener('click', () => {
+							iconSize = btn.dataset.size;
+							applyFilter(
+								document.getElementById('search').value
+							);
+						})
+					);
+					setupIntersectionObserver();
+					// fill viewport on initial render (before scroll exists)
+					requestAnimationFrame(() => fillViewport());
+				}
+
+				const grid = document.getElementById('grid');
+				if (!grid) return;
+
+				const batch = filteredNames.slice(
+					renderedCount,
+					renderedCount + PAGE
+				);
+				if (!batch.length) {
+					if (!renderedCount) {
+						grid.innerHTML =
+							'<div class="state-msg" style="grid-column:1/-1">Ничего не найдено</div>';
+					}
+					return;
+				}
+
+				const frag = document.createDocumentFragment();
+				for (const name of batch) {
+					const icon = currentIcons[name];
+					if (!icon) continue;
+					const w = icon.width || currentW;
+					const h = icon.height || currentH;
+					const tile = document.createElement('div');
+					tile.className = 'tile';
+					tile.title = name;
+					tile.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${icon.body || ''}</svg>
+      <div class="iname">${name}</div>
+    `;
+					tile.addEventListener('click', () => openModal(name, icon));
+					frag.appendChild(tile);
+				}
+				grid.appendChild(frag);
+				renderedCount += batch.length;
+			}
+
+			function fillViewport() {
+				const mainEl = document.getElementById('main');
+				if (!mainEl) return;
+				// keep rendering pages until content requires scrolling
+				while (
+					renderedCount < filteredNames.length &&
+					mainEl.scrollHeight <= mainEl.clientHeight
+				) {
+					renderGrid(false);
+				}
+			}
+
+			function setupIntersectionObserver() {
+				if (window._io) window._io.disconnect();
+				const mainEl = document.getElementById('main');
+				window._io = new IntersectionObserver(
+					(entries) => {
+						if (entries[0].isIntersecting) renderGrid(false);
+					},
+					{ root: mainEl, rootMargin: '300px' }
+				);
+				const sentinel = document.getElementById('sentinel');
+				if (sentinel) window._io.observe(sentinel);
+			}
+
+			// ─────────────────────────────────────────────────────────────
+			// Global search input
+			// ─────────────────────────────────────────────────────────────
+			document.getElementById('search').addEventListener('input', (e) => {
+				clearTimeout(searchTimer);
+				searchTimer = setTimeout(
+					() => applyFilter(e.target.value),
+					200
+				);
+			});
+
+			// ─────────────────────────────────────────────────────────────
+			// SVG builder
+			// ─────────────────────────────────────────────────────────────
+			function buildSVG(icon) {
+				const w = icon.width || currentW;
+				const h = icon.height || currentH;
+				return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${icon.body || ''}</svg>`;
+			}
+
+			// ─────────────────────────────────────────────────────────────
+			// Modal
+			// ─────────────────────────────────────────────────────────────
+			let _modalIcon = null;
+			let _modalName = '';
+
+			function openModal(name, icon) {
+				_modalName = `${currentPrefix}:${name}`;
+				_modalIcon = icon;
+				const svgStr = buildSVG(icon);
+				const w = icon.width || currentW;
+				const h = icon.height || currentH;
+
+				document.getElementById('m-title').textContent = name;
+				document.getElementById('m-sub').textContent =
+					currentPrefix + '   ' + w + '×' + h + 'px';
+				document.getElementById('m-preview').innerHTML =
+					`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" width="80" height="80">${icon.body || ''}</svg>`;
+				document.getElementById('m-name-tag').textContent = _modalName;
+				document.getElementById('m-html-tag').textContent =
+					`<iconify-icon icon="${_modalName}"></iconify-icon>`;
+				document.getElementById('m-code').textContent = svgStr;
+				document.getElementById('overlay').classList.add('open');
+			}
+
+			function closeModal() {
+				document.getElementById('overlay').classList.remove('open');
+			}
+
+			document
+				.getElementById('m-close')
+				.addEventListener('click', closeModal);
+			document
+				.getElementById('overlay')
+				.addEventListener('click', (e) => {
+					if (e.target === document.getElementById('overlay'))
+						closeModal();
+				});
+			document.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape') closeModal();
+			});
+
+			document
+				.getElementById('m-copy-name')
+				.addEventListener('click', () => copyText(_modalName));
+			document
+				.getElementById('m-copy-html')
+				.addEventListener('click', () =>
+					copyText(
+						`<iconify-icon icon="${_modalName}"></iconify-icon>`
+					)
+				);
+			document
+				.getElementById('m-copy-svg')
+				.addEventListener('click', () =>
+					copyText(buildSVG(_modalIcon))
+				);
+
+			document
+				.getElementById('m-dl-svg')
+				.addEventListener('click', () => {
+					const blob = new Blob([buildSVG(_modalIcon)], {
+						type: 'image/svg+xml',
+					});
+					download(
+						URL.createObjectURL(blob),
+						_modalName.replace(':', '-') + '.svg'
+					);
+				});
+
+			document
+				.getElementById('m-dl-png')
+				.addEventListener('click', () => {
+					const size = 256;
+					const svgStr = buildSVG(_modalIcon);
+					const img = new Image();
+					const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+					const url = URL.createObjectURL(blob);
+					img.onload = () => {
+						const c = document.createElement('canvas');
+						c.width = c.height = size;
+						c.getContext('2d').drawImage(img, 0, 0, size, size);
+						URL.revokeObjectURL(url);
+						download(
+							c.toDataURL('image/png'),
+							_modalName.replace(':', '-') + '.png'
+						);
+					};
+					img.src = url;
+				});
+
+			function copyText(text) {
+				navigator.clipboard
+					.writeText(text)
+					.then(() => showToast('Скопировано!'))
+					.catch(() => showToast('Ошибка копирования'));
+			}
+
+			function download(href, filename) {
+				const a = document.createElement('a');
+				a.href = href;
+				a.download = filename;
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+			}
+
+			// ─────────────────────────────────────────────────────────────
+			// Toast
+			// ─────────────────────────────────────────────────────────────
+			let _toastTimer;
+			function showToast(msg) {
+				let t = document.getElementById('toast');
+				if (!t) {
+					t = document.createElement('div');
+					t.id = 'toast';
+					t.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+      background:#333;color:#fff;padding:8px 20px;border-radius:8px;z-index:999;font-size:13px;
+      pointer-events:none;transition:opacity .25s`;
+					document.body.appendChild(t);
+				}
+				t.textContent = msg;
+				t.style.opacity = '1';
+				clearTimeout(_toastTimer);
+				_toastTimer = setTimeout(() => (t.style.opacity = '0'), 2000);
+			}
+		</script>
+	</body>
+</html>

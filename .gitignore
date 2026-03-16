@@ -25,6 +25,10 @@ dist/
 lib/
 build/
 
+# Keep TAURI2_APP frontend — it's the source, not a build artifact
+!TAURI2_APP/dist/
+!TAURI2_APP/dist/**
+
 # TypeScript incremental build info
 *.tsbuildinfo
 
