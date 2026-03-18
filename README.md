@@ -2,7 +2,7 @@
 
 **ИКОН-ОЧКИ** — офлайн десктоп-приложение для поиска и просмотра SVG-иконок. Работает без интернета: все ~300 000 иконок из 224 наборов хранятся локально.
 
-Собрано на базе [Iconify](https://github.com/iconify/iconify) (автор оригинала: [Vjacheslav Trushkin](https://iconify.design/)) и упаковано в нативное десктоп-приложение с помощью [Tauri 2](https://tauri.app/).
+Собрано на базе Iconify (автор оригинала: Vjacheslav Trushkin) и упаковано в нативное десктоп-приложение с помощью [Tauri 2](https://tauri.app/).
 
 <video src="sshot-2026-03-16_18-29-21.mp4" controls width="100%"></video>
 
