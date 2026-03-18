@@ -4,8 +4,6 @@
 
 Собрано на базе Iconify (автор оригинала: Vjacheslav Trushkin) и упаковано в нативное десктоп-приложение с помощью [Tauri 2](https://tauri.app/).
 
-<video src="sshot-2026-03-16_18-29-21.mp4" controls width="100%"></video>
-
 ![ИКОН-ОЧКИ — скриншот приложения](t_app.png)
 
 ---
@@ -103,24 +101,6 @@ import icons from '@iconify/json/json/mdi.json';
 addCollection(icons);
 
 <Icon icon="mdi:home" />;
-```
-
----
-
-## Веб-компонент iconify-icon
-
-Расположен в `iconify-icon/icon`. Нативный Custom Element — работает в любом фреймворке и в чистом HTML без дополнительных зависимостей.
-
-| Пакет                 | Версия | Описание                           |
-| --------------------- | ------ | ---------------------------------- |
-| `iconify-icon`        | 3.0.2  | Веб-компонент (`<iconify-icon>`)   |
-| `@iconify-icon/react` | 3.0.3  | React-обёртка для веб-компонента   |
-| `@iconify-icon/solid` | 3.0.3  | SolidJS-обёртка для веб-компонента |
-
-```html
-<!-- Прямое подключение через CDN -->
-<script src="https://cdn.jsdelivr.net/npm/iconify-icon"></script>
-<iconify-icon icon="mdi:home"></iconify-icon>
 ```
 
 ---
