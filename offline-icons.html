@@ -466,6 +466,53 @@
 				background: var(--tile-hover);
 			}
 
+			/* ─── Global Search ─────────────────────── */
+			.collection-item.has-match {
+				border-left-color: var(--accent2);
+			}
+			.collection-item.has-match .coll-count {
+				background: rgba(77, 208, 225, 0.18);
+				color: var(--accent2);
+				border-radius: 4px;
+				padding: 1px 5px;
+				font-weight: 600;
+			}
+			html[data-theme='light'] .collection-item.has-match .coll-count {
+				background: rgba(0, 184, 212, 0.15);
+			}
+			.collection-item.no-match {
+				opacity: 0.25;
+			}
+			.search-progress {
+				padding: 4px 12px 6px;
+			}
+			.search-progress-bar {
+				height: 3px;
+				background: var(--border);
+				border-radius: 2px;
+				overflow: hidden;
+			}
+			.search-progress-fill {
+				height: 100%;
+				background: var(--accent2);
+				border-radius: 2px;
+				transition: width 0.15s;
+				width: 0%;
+			}
+			.search-progress-label {
+				font-size: 10px;
+				color: var(--muted);
+				margin-top: 3px;
+				text-align: right;
+			}
+			.tile .iprefix {
+				font-size: 9px;
+				color: var(--accent2);
+				text-align: center;
+				line-height: 1.2;
+				word-break: break-all;
+			}
+
 			/* ─── Scrollbar ───────────────────────────── */
 			::-webkit-scrollbar {
 				width: 6px;
@@ -510,6 +557,22 @@
 						placeholder="Фильтр наборов…"
 						autocomplete="off"
 					/>
+				</div>
+				<div
+					id="search-progress"
+					style="display: none"
+					class="search-progress"
+				>
+					<div class="search-progress-bar">
+						<div
+							class="search-progress-fill"
+							id="progress-fill"
+						></div>
+					</div>
+					<div
+						class="search-progress-label"
+						id="progress-label"
+					></div>
 				</div>
 				<div id="coll-list"></div>
 			</aside>
@@ -617,6 +680,14 @@
 			let searchTimer = null;
 			let iconSize = 'medium'; // small | medium | large
 
+			// — Global search state —
+			let collCache = {}; // { prefix: { icons, w, h } }
+			let searchMode = false;
+			let globalResults = []; // [{ prefix, name, icon, w, h }]
+			let matchCounts = {}; // { prefix: count }
+			let globalRenderedCount = 0;
+			let activeQuery = '';
+
 			// ─────────────────────────────────────────────────────────────
 			// Boot
 			// ─────────────────────────────────────────────────────────────
@@ -676,13 +747,27 @@
 					for (const prefix of visible) {
 						const meta = collections[prefix];
 						const el = document.createElement('div');
+
+						let matchClass = '';
+						let countText = (meta.total || 0).toLocaleString();
+						if (searchMode) {
+							if (matchCounts[prefix] !== undefined) {
+								matchClass = ' has-match';
+								countText =
+									matchCounts[prefix].toLocaleString();
+							} else if (collCache[prefix]) {
+								matchClass = ' no-match';
+							}
+						}
+
 						el.className =
 							'collection-item' +
-							(prefix === currentPrefix ? ' active' : '');
+							(prefix === currentPrefix ? ' active' : '') +
+							matchClass;
 						el.dataset.prefix = prefix;
 						el.innerHTML = `
         <span class="coll-name" title="${meta.name}">${meta.name}</span>
-        <span class="coll-count">${(meta.total || 0).toLocaleString()}</span>
+        <span class="coll-count">${countText}</span>
       `;
 						el.addEventListener('click', () =>
 							loadCollection(prefix)
@@ -705,7 +790,10 @@
 				currentPrefix = prefix;
 				renderedCount = 0;
 				filteredNames = [];
-				document.getElementById('search').value = '';
+
+				if (!searchMode) {
+					document.getElementById('search').value = '';
+				}
 
 				// mark active in sidebar
 				document.querySelectorAll('.collection-item').forEach((el) => {
@@ -720,29 +808,42 @@
 				setMainLoading(prefix);
 
 				try {
-					const res = await fetch(`${BASE}/${prefix}.json`);
-					if (!res.ok) throw new Error(`HTTP ${res.status}`);
-					const data = await res.json();
+					if (collCache[prefix]) {
+						const cached = collCache[prefix];
+						currentIcons = cached.icons;
+						currentW = cached.w;
+						currentH = cached.h;
+					} else {
+						const res = await fetch(`${BASE}/${prefix}.json`);
+						if (!res.ok) throw new Error(`HTTP ${res.status}`);
+						const data = await res.json();
 
-					currentIcons = data.icons || {};
-					currentAliases = data.aliases || {};
-					currentW = data.width || 24;
-					currentH = data.height || 24;
+						currentIcons = data.icons || {};
+						currentAliases = data.aliases || {};
+						currentW = data.width || 24;
+						currentH = data.height || 24;
 
-					// resolve aliases
-					for (const [alias, info] of Object.entries(
-						currentAliases
-					)) {
-						const parent = currentIcons[info.parent];
-						if (parent)
-							currentIcons[alias] = {
-								...parent,
-								...info,
-								isAlias: true,
-							};
+						// resolve aliases
+						for (const [alias, info] of Object.entries(
+							currentAliases
+						)) {
+							const parent = currentIcons[info.parent];
+							if (parent)
+								currentIcons[alias] = {
+									...parent,
+									...info,
+									isAlias: true,
+								};
+						}
+
+						collCache[prefix] = {
+							icons: currentIcons,
+							w: currentW,
+							h: currentH,
+						};
 					}
 
-					applyFilter('');
+					applyFilter(searchMode ? activeQuery : '');
 				} catch (e) {
 					document.getElementById('main').innerHTML =
 						`<div class="state-msg">Не удалось загрузить ${prefix}: ${e.message}</div>`;
@@ -854,7 +955,10 @@
 				const mainEl = document.getElementById('main');
 				window._io = new IntersectionObserver(
 					(entries) => {
-						if (entries[0].isIntersecting) renderGrid(false);
+						if (entries[0].isIntersecting) {
+							if (searchMode) appendGlobalResults();
+							else renderGrid(false);
+						}
 					},
 					{ root: mainEl, rootMargin: '300px' }
 				);
@@ -867,11 +971,262 @@
 			// ─────────────────────────────────────────────────────────────
 			document.getElementById('search').addEventListener('input', (e) => {
 				clearTimeout(searchTimer);
-				searchTimer = setTimeout(
-					() => applyFilter(e.target.value),
-					200
-				);
+				const q = e.target.value.trim();
+				searchTimer = setTimeout(() => {
+					if (q) enterGlobalSearch(q);
+					else exitGlobalSearch();
+				}, 300);
 			});
+
+			// ─────────────────────────────────────────────────────────────
+			// Global search
+			// ─────────────────────────────────────────────────────────────
+			function escapeHtml(s) {
+				return s
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;');
+			}
+
+			function computeMatchesFromCache(q) {
+				matchCounts = {};
+				globalResults = [];
+				for (const [prefix, cached] of Object.entries(collCache)) {
+					const hits = Object.keys(cached.icons).filter((n) =>
+						n.includes(q)
+					);
+					if (hits.length) {
+						matchCounts[prefix] = hits.length;
+						for (const name of hits) {
+							globalResults.push({
+								prefix,
+								name,
+								icon: cached.icons[name],
+								w: cached.w,
+								h: cached.h,
+							});
+						}
+					}
+				}
+			}
+
+			async function enterGlobalSearch(query) {
+				const q = query.toLowerCase().trim();
+				if (!q) {
+					exitGlobalSearch();
+					return;
+				}
+				searchMode = true;
+				activeQuery = q;
+				globalRenderedCount = 0;
+
+				computeMatchesFromCache(q);
+				renderGlobalView(q);
+				renderSidebar(
+					document.getElementById('coll-search').value.trim()
+				);
+
+				const uncached = Object.keys(collections).filter(
+					(p) => !collCache[p]
+				);
+				if (!uncached.length) {
+					updateGlobalHeader(q, true);
+					return;
+				}
+
+				const total = Object.keys(collections).length;
+				let loaded = Object.keys(collCache).length;
+				setSearchProgress(loaded, total);
+
+				const BATCH = 20;
+				for (let i = 0; i < uncached.length; i += BATCH) {
+					if (!searchMode || activeQuery !== q) return;
+
+					await Promise.all(
+						uncached.slice(i, i + BATCH).map(async (prefix) => {
+							if (!searchMode || activeQuery !== q) return;
+							try {
+								const res = await fetch(
+									`${BASE}/${prefix}.json`
+								);
+								if (!res.ok) return;
+								const data = await res.json();
+								const icons = data.icons || {};
+								const w = data.width || 24;
+								const h = data.height || 24;
+								for (const [alias, info] of Object.entries(
+									data.aliases || {}
+								)) {
+									const parent = icons[info.parent];
+									if (parent)
+										icons[alias] = {
+											...parent,
+											...info,
+											isAlias: true,
+										};
+								}
+								collCache[prefix] = { icons, w, h };
+
+								const hits = Object.keys(icons).filter((n) =>
+									n.includes(q)
+								);
+								if (hits.length) {
+									matchCounts[prefix] = hits.length;
+									for (const name of hits) {
+										globalResults.push({
+											prefix,
+											name,
+											icon: icons[name],
+											w,
+											h,
+										});
+									}
+									appendGlobalResults();
+									renderSidebar(
+										document
+											.getElementById('coll-search')
+											.value.trim()
+									);
+								}
+								loaded++;
+								setSearchProgress(loaded, total);
+								updateGlobalHeader(q, false);
+							} catch (_) {}
+						})
+					);
+				}
+
+				if (searchMode && activeQuery === q) {
+					setSearchProgress(total, total);
+					updateGlobalHeader(q, true);
+					renderSidebar(
+						document.getElementById('coll-search').value.trim()
+					);
+				}
+			}
+
+			function exitGlobalSearch() {
+				searchMode = false;
+				activeQuery = '';
+				matchCounts = {};
+				globalResults = [];
+				globalRenderedCount = 0;
+				setSearchProgress(0, 0);
+				renderSidebar(
+					document.getElementById('coll-search').value.trim()
+				);
+				if (currentPrefix && collCache[currentPrefix]) {
+					const cached = collCache[currentPrefix];
+					currentIcons = cached.icons;
+					currentW = cached.w;
+					currentH = cached.h;
+					applyFilter('');
+				}
+			}
+
+			function renderGlobalView(q) {
+				const main = document.getElementById('main');
+				const total = globalResults.length;
+				const colls = Object.keys(matchCounts).length;
+				main.innerHTML = `
+      <div class="toolbar">
+        <h2>«${escapeHtml(q)}»</h2>
+        <span class="meta" id="global-count-label">${total.toLocaleString()} иконок в ${colls} наборах…</span>
+        <div class="size-btns">
+          <button class="size-btn ${iconSize === 'small' ? 'active' : ''}" data-size="small">S</button>
+          <button class="size-btn ${iconSize === 'medium' ? 'active' : ''}" data-size="medium">M</button>
+          <button class="size-btn ${iconSize === 'large' ? 'active' : ''}" data-size="large">L</button>
+        </div>
+      </div>
+      <div id="grid" class="${iconSize}"></div>
+      <div id="sentinel"></div>
+    `;
+				main.querySelectorAll('.size-btn').forEach((btn) =>
+					btn.addEventListener('click', () => {
+						iconSize = btn.dataset.size;
+						globalRenderedCount = 0;
+						const grid = document.getElementById('grid');
+						if (grid) {
+							grid.className = iconSize;
+							grid.innerHTML = '';
+						}
+						appendGlobalResults();
+					})
+				);
+				setupIntersectionObserver();
+				appendGlobalResults();
+				requestAnimationFrame(() => {
+					const mainEl = document.getElementById('main');
+					if (!mainEl) return;
+					while (
+						globalRenderedCount < globalResults.length &&
+						mainEl.scrollHeight <= mainEl.clientHeight
+					) {
+						appendGlobalResults();
+					}
+				});
+			}
+
+			function appendGlobalResults() {
+				const grid = document.getElementById('grid');
+				if (!grid) return;
+				const batch = globalResults.slice(
+					globalRenderedCount,
+					globalRenderedCount + PAGE
+				);
+				if (!batch.length) {
+					if (!globalRenderedCount)
+						grid.innerHTML =
+							'<div class="state-msg" style="grid-column:1/-1">Ничего не найдено</div>';
+					return;
+				}
+				const frag = document.createDocumentFragment();
+				for (const { prefix, name, icon, w, h } of batch) {
+					const iw = icon.width || w;
+					const ih = icon.height || h;
+					const tile = document.createElement('div');
+					tile.className = 'tile';
+					tile.title = `${prefix}:${name}`;
+					tile.innerHTML = `
+      <svg viewBox="0 0 ${iw} ${ih}" xmlns="http://www.w3.org/2000/svg">${icon.body || ''}</svg>
+      <div class="iname">${name}</div>
+      <div class="iprefix">${prefix}</div>
+    `;
+					tile.addEventListener('click', () => {
+						currentPrefix = prefix;
+						currentW = w;
+						currentH = h;
+						openModal(name, icon);
+					});
+					frag.appendChild(tile);
+				}
+				grid.appendChild(frag);
+				globalRenderedCount += batch.length;
+			}
+
+			function updateGlobalHeader(q, final) {
+				const label = document.getElementById('global-count-label');
+				if (!label) return;
+				const total = globalResults.length;
+				const colls = Object.keys(matchCounts).length;
+				label.textContent = `${total.toLocaleString()} иконок в ${colls} наборах${final ? '' : '…'}`;
+			}
+
+			function setSearchProgress(done, total) {
+				const el = document.getElementById('search-progress');
+				if (!el) return;
+				if (!total || done >= total) {
+					el.style.display = 'none';
+					return;
+				}
+				el.style.display = 'block';
+				const fill = document.getElementById('progress-fill');
+				const lbl = document.getElementById('progress-label');
+				if (fill)
+					fill.style.width = ((done / total) * 100).toFixed(1) + '%';
+				if (lbl) lbl.textContent = `${done} / ${total}`;
+			}
 
 			// ─────────────────────────────────────────────────────────────
 			// SVG builder
