@@ -23,6 +23,12 @@
 				--white: #fff;
 				--radius: 10px;
 				--icon-size: 52px;
+				/* theme-aware surfaces */
+				--surface-alt: #252840;
+				--surface-code: #0e1019;
+				--text-code: #c8d3f5;
+				--tile-hover: #212438;
+				--btn-secondary-bg: #2d3150;
 			}
 			body {
 				background: var(--bg);
@@ -60,7 +66,7 @@
 				flex: 1;
 				max-width: 460px;
 				padding: 8px 14px;
-				background: #252840;
+				background: var(--surface-alt);
 				border: 1px solid var(--border);
 				border-radius: 8px;
 				color: var(--text);
@@ -150,7 +156,7 @@
 			.sidebar-filter input {
 				width: 100%;
 				padding: 6px 10px;
-				background: #252840;
+				background: var(--surface-alt);
 				border: 1px solid var(--border);
 				border-radius: 6px;
 				color: var(--text);
@@ -234,7 +240,7 @@
 			}
 			.tile:hover {
 				border-color: var(--accent);
-				background: #212438;
+				background: var(--tile-hover);
 				transform: translateY(-2px);
 			}
 			.tile:active {
@@ -334,7 +340,7 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				background: #252840;
+				background: var(--surface-alt);
 				border-radius: 8px;
 				padding: 24px;
 			}
@@ -364,7 +370,7 @@
 				color: #fff;
 			}
 			.btn-secondary {
-				background: #2d3150;
+				background: var(--btn-secondary-bg);
 				color: var(--text);
 			}
 			.btn-success {
@@ -372,7 +378,7 @@
 				color: #fff;
 			}
 			.modal-code {
-				background: #0e1019;
+				background: var(--surface-code);
 				border-radius: 8px;
 				padding: 12px;
 				overflow: auto;
@@ -380,7 +386,7 @@
 			.modal-code pre {
 				font-size: 12px;
 				font-family: 'JetBrains Mono', monospace;
-				color: #c8d3f5;
+				color: var(--text-code);
 				margin: 0;
 				word-break: break-all;
 				white-space: pre-wrap;
@@ -392,13 +398,13 @@
 				flex-wrap: wrap;
 			}
 			.code-tag {
-				background: #0e1019;
+				background: var(--surface-code);
 				border: 1px solid var(--border);
 				border-radius: 6px;
 				padding: 6px 12px;
 				font-size: 12px;
 				font-family: monospace;
-				color: #c8d3f5;
+				color: var(--text-code);
 				flex: 1;
 				overflow: auto;
 				white-space: nowrap;
@@ -411,6 +417,100 @@
 				background: rgba(108, 99, 255, 0.2);
 				color: var(--accent);
 				margin-left: 6px;
+			}
+
+			/* ─── Theme Toggle ───────────────────────── */
+			.theme-toggle {
+				background: transparent;
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				cursor: pointer;
+				padding: 6px 8px;
+				display: flex;
+				align-items: center;
+				color: var(--muted);
+				transition:
+					color 0.2s,
+					border-color 0.2s,
+					background 0.2s;
+				flex-shrink: 0;
+			}
+			.theme-toggle:hover {
+				color: var(--text);
+				border-color: var(--accent);
+				background: rgba(108, 99, 255, 0.1);
+			}
+			.theme-toggle svg {
+				width: 18px;
+				height: 18px;
+				display: block;
+			}
+
+			/* ─── Light Theme ─────────────────────────── */
+			html[data-theme='light'] {
+				--bg: #f0f2f8;
+				--surface: #ffffff;
+				--border: #c8ceea;
+				--accent: #5b52e8;
+				--accent2: #00b8d4;
+				--text: #1e2035;
+				--muted: #616899;
+				--white: #0a0c1a;
+				--surface-alt: #eceef8;
+				--surface-code: #e0e3f5;
+				--text-code: #2f3560;
+				--tile-hover: #eff0ff;
+				--btn-secondary-bg: #dde1f5;
+			}
+			html[data-theme='light'] .tile:hover {
+				background: var(--tile-hover);
+			}
+
+			/* ─── Global Search ─────────────────────── */
+			.collection-item.has-match {
+				border-left-color: var(--accent2);
+			}
+			.collection-item.has-match .coll-count {
+				background: rgba(77, 208, 225, 0.18);
+				color: var(--accent2);
+				border-radius: 4px;
+				padding: 1px 5px;
+				font-weight: 600;
+			}
+			html[data-theme='light'] .collection-item.has-match .coll-count {
+				background: rgba(0, 184, 212, 0.15);
+			}
+			.collection-item.no-match {
+				opacity: 0.25;
+			}
+			.search-progress {
+				padding: 4px 12px 6px;
+			}
+			.search-progress-bar {
+				height: 3px;
+				background: var(--border);
+				border-radius: 2px;
+				overflow: hidden;
+			}
+			.search-progress-fill {
+				height: 100%;
+				background: var(--accent2);
+				border-radius: 2px;
+				transition: width 0.15s;
+				width: 0%;
+			}
+			.search-progress-label {
+				font-size: 10px;
+				color: var(--muted);
+				margin-top: 3px;
+				text-align: right;
+			}
+			.tile .iprefix {
+				font-size: 9px;
+				color: var(--accent2);
+				text-align: center;
+				line-height: 1.2;
+				word-break: break-all;
 			}
 
 			/* ─── Scrollbar ───────────────────────────── */
@@ -435,6 +535,11 @@
 			<div class="logo">
 				ИКОН<span style="color: #e53935">-ОЧКЕ</span>
 			</div>
+			<button
+				class="theme-toggle"
+				id="theme-toggle"
+				title="Светлая тема"
+			></button>
 			<input
 				id="search"
 				type="search"
@@ -452,6 +557,22 @@
 						placeholder="Фильтр наборов…"
 						autocomplete="off"
 					/>
+				</div>
+				<div
+					id="search-progress"
+					style="display: none"
+					class="search-progress"
+				>
+					<div class="search-progress-bar">
+						<div
+							class="search-progress-fill"
+							id="progress-fill"
+						></div>
+					</div>
+					<div
+						class="search-progress-label"
+						id="progress-label"
+					></div>
 				</div>
 				<div id="coll-list"></div>
 			</aside>
@@ -492,15 +613,6 @@
 						Скопировать имя
 					</button>
 				</div>
-				<div class="copy-row">
-					<span style="font-size: 12px; color: var(--muted)"
-						>HTML:</span
-					>
-					<code class="code-tag" id="m-html-tag"></code>
-					<button class="btn btn-secondary" id="m-copy-html">
-						Скопировать HTML
-					</button>
-				</div>
 				<div class="modal-actions">
 					<button class="btn btn-primary" id="m-copy-svg">
 						Копировать SVG
@@ -520,6 +632,39 @@
 
 		<script>
 			// ─────────────────────────────────────────────────────────────
+			// Theme toggle
+			// ─────────────────────────────────────────────────────────────
+			const MOON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+			const SUN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+
+			function applyTheme(theme) {
+				document.documentElement.dataset.theme = theme;
+				localStorage.setItem('iconify-theme', theme);
+				const btn = document.getElementById('theme-toggle');
+				if (theme === 'light') {
+					btn.innerHTML = MOON_SVG;
+					btn.title = 'Тёмная тема';
+				} else {
+					btn.innerHTML = SUN_SVG;
+					btn.title = 'Светлая тема';
+				}
+			}
+
+			// Apply saved or default (dark) theme immediately
+			applyTheme(localStorage.getItem('iconify-theme') || 'dark');
+
+			document
+				.getElementById('theme-toggle')
+				.addEventListener('click', () => {
+					const current =
+						document.documentElement.dataset.theme || 'dark';
+					applyTheme(current === 'dark' ? 'light' : 'dark');
+				});
+
+			// ─────────────────────────────────────────────────────────────
+			// Config & state
+			// ─────────────────────────────────────────────────────────────
+			// ─────────────────────────────────────────────────────────────
 			// Tauri adapter — resolves asset:// URLs for bundled resources
 			// Falls back to plain fetch paths when running in a browser.
 			// ─────────────────────────────────────────────────────────────
@@ -535,9 +680,6 @@
 				BASE = cvt(base + '/icon-sets/json');
 			}
 
-			// ─────────────────────────────────────────────────────────────
-			// Config & state
-			// ─────────────────────────────────────────────────────────────
 			let collections = {}; // { prefix: { name, total, category, … } }
 			let categories = {}; // { catName: [prefix, …] }
 
@@ -552,6 +694,14 @@
 
 			let searchTimer = null;
 			let iconSize = 'medium'; // small | medium | large
+
+			// — Global search state —
+			let collCache = {}; // { prefix: { icons, w, h } }
+			let searchMode = false;
+			let globalResults = []; // [{ prefix, name, icon, w, h }]
+			let matchCounts = {}; // { prefix: count }
+			let globalRenderedCount = 0;
+			let activeQuery = '';
 
 			// ─────────────────────────────────────────────────────────────
 			// Boot
@@ -613,13 +763,27 @@
 					for (const prefix of visible) {
 						const meta = collections[prefix];
 						const el = document.createElement('div');
+
+						let matchClass = '';
+						let countText = (meta.total || 0).toLocaleString();
+						if (searchMode) {
+							if (matchCounts[prefix] !== undefined) {
+								matchClass = ' has-match';
+								countText =
+									matchCounts[prefix].toLocaleString();
+							} else if (collCache[prefix]) {
+								matchClass = ' no-match';
+							}
+						}
+
 						el.className =
 							'collection-item' +
-							(prefix === currentPrefix ? ' active' : '');
+							(prefix === currentPrefix ? ' active' : '') +
+							matchClass;
 						el.dataset.prefix = prefix;
 						el.innerHTML = `
         <span class="coll-name" title="${meta.name}">${meta.name}</span>
-        <span class="coll-count">${(meta.total || 0).toLocaleString()}</span>
+        <span class="coll-count">${countText}</span>
       `;
 						el.addEventListener('click', () =>
 							loadCollection(prefix)
@@ -642,7 +806,10 @@
 				currentPrefix = prefix;
 				renderedCount = 0;
 				filteredNames = [];
-				document.getElementById('search').value = '';
+
+				if (!searchMode) {
+					document.getElementById('search').value = '';
+				}
 
 				// mark active in sidebar
 				document.querySelectorAll('.collection-item').forEach((el) => {
@@ -657,29 +824,42 @@
 				setMainLoading(prefix);
 
 				try {
-					const res = await fetch(`${BASE}/${prefix}.json`);
-					if (!res.ok) throw new Error(`HTTP ${res.status}`);
-					const data = await res.json();
+					if (collCache[prefix]) {
+						const cached = collCache[prefix];
+						currentIcons = cached.icons;
+						currentW = cached.w;
+						currentH = cached.h;
+					} else {
+						const res = await fetch(`${BASE}/${prefix}.json`);
+						if (!res.ok) throw new Error(`HTTP ${res.status}`);
+						const data = await res.json();
 
-					currentIcons = data.icons || {};
-					currentAliases = data.aliases || {};
-					currentW = data.width || 24;
-					currentH = data.height || 24;
+						currentIcons = data.icons || {};
+						currentAliases = data.aliases || {};
+						currentW = data.width || 24;
+						currentH = data.height || 24;
 
-					// resolve aliases
-					for (const [alias, info] of Object.entries(
-						currentAliases
-					)) {
-						const parent = currentIcons[info.parent];
-						if (parent)
-							currentIcons[alias] = {
-								...parent,
-								...info,
-								isAlias: true,
-							};
+						// resolve aliases
+						for (const [alias, info] of Object.entries(
+							currentAliases
+						)) {
+							const parent = currentIcons[info.parent];
+							if (parent)
+								currentIcons[alias] = {
+									...parent,
+									...info,
+									isAlias: true,
+								};
+						}
+
+						collCache[prefix] = {
+							icons: currentIcons,
+							w: currentW,
+							h: currentH,
+						};
 					}
 
-					applyFilter('');
+					applyFilter(searchMode ? activeQuery : '');
 				} catch (e) {
 					document.getElementById('main').innerHTML =
 						`<div class="state-msg">Не удалось загрузить ${prefix}: ${e.message}</div>`;
@@ -791,7 +971,10 @@
 				const mainEl = document.getElementById('main');
 				window._io = new IntersectionObserver(
 					(entries) => {
-						if (entries[0].isIntersecting) renderGrid(false);
+						if (entries[0].isIntersecting) {
+							if (searchMode) appendGlobalResults();
+							else renderGrid(false);
+						}
 					},
 					{ root: mainEl, rootMargin: '300px' }
 				);
@@ -804,11 +987,262 @@
 			// ─────────────────────────────────────────────────────────────
 			document.getElementById('search').addEventListener('input', (e) => {
 				clearTimeout(searchTimer);
-				searchTimer = setTimeout(
-					() => applyFilter(e.target.value),
-					200
-				);
+				const q = e.target.value.trim();
+				searchTimer = setTimeout(() => {
+					if (q) enterGlobalSearch(q);
+					else exitGlobalSearch();
+				}, 300);
 			});
+
+			// ─────────────────────────────────────────────────────────────
+			// Global search
+			// ─────────────────────────────────────────────────────────────
+			function escapeHtml(s) {
+				return s
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;');
+			}
+
+			function computeMatchesFromCache(q) {
+				matchCounts = {};
+				globalResults = [];
+				for (const [prefix, cached] of Object.entries(collCache)) {
+					const hits = Object.keys(cached.icons).filter((n) =>
+						n.includes(q)
+					);
+					if (hits.length) {
+						matchCounts[prefix] = hits.length;
+						for (const name of hits) {
+							globalResults.push({
+								prefix,
+								name,
+								icon: cached.icons[name],
+								w: cached.w,
+								h: cached.h,
+							});
+						}
+					}
+				}
+			}
+
+			async function enterGlobalSearch(query) {
+				const q = query.toLowerCase().trim();
+				if (!q) {
+					exitGlobalSearch();
+					return;
+				}
+				searchMode = true;
+				activeQuery = q;
+				globalRenderedCount = 0;
+
+				computeMatchesFromCache(q);
+				renderGlobalView(q);
+				renderSidebar(
+					document.getElementById('coll-search').value.trim()
+				);
+
+				const uncached = Object.keys(collections).filter(
+					(p) => !collCache[p]
+				);
+				if (!uncached.length) {
+					updateGlobalHeader(q, true);
+					return;
+				}
+
+				const total = Object.keys(collections).length;
+				let loaded = Object.keys(collCache).length;
+				setSearchProgress(loaded, total);
+
+				const BATCH = 20;
+				for (let i = 0; i < uncached.length; i += BATCH) {
+					if (!searchMode || activeQuery !== q) return;
+
+					await Promise.all(
+						uncached.slice(i, i + BATCH).map(async (prefix) => {
+							if (!searchMode || activeQuery !== q) return;
+							try {
+								const res = await fetch(
+									`${BASE}/${prefix}.json`
+								);
+								if (!res.ok) return;
+								const data = await res.json();
+								const icons = data.icons || {};
+								const w = data.width || 24;
+								const h = data.height || 24;
+								for (const [alias, info] of Object.entries(
+									data.aliases || {}
+								)) {
+									const parent = icons[info.parent];
+									if (parent)
+										icons[alias] = {
+											...parent,
+											...info,
+											isAlias: true,
+										};
+								}
+								collCache[prefix] = { icons, w, h };
+
+								const hits = Object.keys(icons).filter((n) =>
+									n.includes(q)
+								);
+								if (hits.length) {
+									matchCounts[prefix] = hits.length;
+									for (const name of hits) {
+										globalResults.push({
+											prefix,
+											name,
+											icon: icons[name],
+											w,
+											h,
+										});
+									}
+									appendGlobalResults();
+									renderSidebar(
+										document
+											.getElementById('coll-search')
+											.value.trim()
+									);
+								}
+								loaded++;
+								setSearchProgress(loaded, total);
+								updateGlobalHeader(q, false);
+							} catch (_) {}
+						})
+					);
+				}
+
+				if (searchMode && activeQuery === q) {
+					setSearchProgress(total, total);
+					updateGlobalHeader(q, true);
+					renderSidebar(
+						document.getElementById('coll-search').value.trim()
+					);
+				}
+			}
+
+			function exitGlobalSearch() {
+				searchMode = false;
+				activeQuery = '';
+				matchCounts = {};
+				globalResults = [];
+				globalRenderedCount = 0;
+				setSearchProgress(0, 0);
+				renderSidebar(
+					document.getElementById('coll-search').value.trim()
+				);
+				if (currentPrefix && collCache[currentPrefix]) {
+					const cached = collCache[currentPrefix];
+					currentIcons = cached.icons;
+					currentW = cached.w;
+					currentH = cached.h;
+					applyFilter('');
+				}
+			}
+
+			function renderGlobalView(q) {
+				const main = document.getElementById('main');
+				const total = globalResults.length;
+				const colls = Object.keys(matchCounts).length;
+				main.innerHTML = `
+      <div class="toolbar">
+        <h2>«${escapeHtml(q)}»</h2>
+        <span class="meta" id="global-count-label">${total.toLocaleString()} иконок в ${colls} наборах…</span>
+        <div class="size-btns">
+          <button class="size-btn ${iconSize === 'small' ? 'active' : ''}" data-size="small">S</button>
+          <button class="size-btn ${iconSize === 'medium' ? 'active' : ''}" data-size="medium">M</button>
+          <button class="size-btn ${iconSize === 'large' ? 'active' : ''}" data-size="large">L</button>
+        </div>
+      </div>
+      <div id="grid" class="${iconSize}"></div>
+      <div id="sentinel"></div>
+    `;
+				main.querySelectorAll('.size-btn').forEach((btn) =>
+					btn.addEventListener('click', () => {
+						iconSize = btn.dataset.size;
+						globalRenderedCount = 0;
+						const grid = document.getElementById('grid');
+						if (grid) {
+							grid.className = iconSize;
+							grid.innerHTML = '';
+						}
+						appendGlobalResults();
+					})
+				);
+				setupIntersectionObserver();
+				appendGlobalResults();
+				requestAnimationFrame(() => {
+					const mainEl = document.getElementById('main');
+					if (!mainEl) return;
+					while (
+						globalRenderedCount < globalResults.length &&
+						mainEl.scrollHeight <= mainEl.clientHeight
+					) {
+						appendGlobalResults();
+					}
+				});
+			}
+
+			function appendGlobalResults() {
+				const grid = document.getElementById('grid');
+				if (!grid) return;
+				const batch = globalResults.slice(
+					globalRenderedCount,
+					globalRenderedCount + PAGE
+				);
+				if (!batch.length) {
+					if (!globalRenderedCount)
+						grid.innerHTML =
+							'<div class="state-msg" style="grid-column:1/-1">Ничего не найдено</div>';
+					return;
+				}
+				const frag = document.createDocumentFragment();
+				for (const { prefix, name, icon, w, h } of batch) {
+					const iw = icon.width || w;
+					const ih = icon.height || h;
+					const tile = document.createElement('div');
+					tile.className = 'tile';
+					tile.title = `${prefix}:${name}`;
+					tile.innerHTML = `
+      <svg viewBox="0 0 ${iw} ${ih}" xmlns="http://www.w3.org/2000/svg">${icon.body || ''}</svg>
+      <div class="iname">${name}</div>
+      <div class="iprefix">${prefix}</div>
+    `;
+					tile.addEventListener('click', () => {
+						currentPrefix = prefix;
+						currentW = w;
+						currentH = h;
+						openModal(name, icon);
+					});
+					frag.appendChild(tile);
+				}
+				grid.appendChild(frag);
+				globalRenderedCount += batch.length;
+			}
+
+			function updateGlobalHeader(q, final) {
+				const label = document.getElementById('global-count-label');
+				if (!label) return;
+				const total = globalResults.length;
+				const colls = Object.keys(matchCounts).length;
+				label.textContent = `${total.toLocaleString()} иконок в ${colls} наборах${final ? '' : '…'}`;
+			}
+
+			function setSearchProgress(done, total) {
+				const el = document.getElementById('search-progress');
+				if (!el) return;
+				if (!total || done >= total) {
+					el.style.display = 'none';
+					return;
+				}
+				el.style.display = 'block';
+				const fill = document.getElementById('progress-fill');
+				const lbl = document.getElementById('progress-label');
+				if (fill)
+					fill.style.width = ((done / total) * 100).toFixed(1) + '%';
+				if (lbl) lbl.textContent = `${done} / ${total}`;
+			}
 
 			// ─────────────────────────────────────────────────────────────
 			// SVG builder
@@ -838,8 +1272,6 @@
 				document.getElementById('m-preview').innerHTML =
 					`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" width="80" height="80">${icon.body || ''}</svg>`;
 				document.getElementById('m-name-tag').textContent = _modalName;
-				document.getElementById('m-html-tag').textContent =
-					`<iconify-icon icon="${_modalName}"></iconify-icon>`;
 				document.getElementById('m-code').textContent = svgStr;
 				document.getElementById('overlay').classList.add('open');
 			}
@@ -864,13 +1296,6 @@
 			document
 				.getElementById('m-copy-name')
 				.addEventListener('click', () => copyText(_modalName));
-			document
-				.getElementById('m-copy-html')
-				.addEventListener('click', () =>
-					copyText(
-						`<iconify-icon icon="${_modalName}"></iconify-icon>`
-					)
-				);
 			document
 				.getElementById('m-copy-svg')
 				.addEventListener('click', () =>
