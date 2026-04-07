@@ -604,6 +604,54 @@
 					</button>
 				</div>
 				<div class="modal-preview" id="m-preview"></div>
+
+				<!-- Color Picker -->
+				<div class="cp-section">
+					<div class="cp-wheel-wrap">
+						<canvas id="cp-wheel" width="130" height="130"></canvas>
+						<div class="cp-cursor" id="cp-cursor"></div>
+					</div>
+					<div class="cp-right">
+						<div class="cp-row-label">Светлость</div>
+						<div class="cp-light-track">
+							<input
+								type="range"
+								id="cp-light"
+								min="5"
+								max="95"
+								value="50"
+							/>
+						</div>
+						<div class="cp-row-label" style="margin-top: 2px">
+							Быстрый выбор
+						</div>
+						<div class="cp-presets" id="cp-presets"></div>
+						<div class="cp-hex-row">
+							<div class="cp-swatch-box">
+								<div
+									class="cp-swatch-inner"
+									id="cp-swatch"
+								></div>
+							</div>
+							<input
+								type="text"
+								id="cp-hex"
+								maxlength="7"
+								placeholder="#rrggbb"
+								spellcheck="false"
+								autocomplete="off"
+							/>
+							<button
+								class="btn btn-secondary"
+								id="cp-reset"
+								title="Сброс — оригинальные цвета"
+							>
+								Сброс
+							</button>
+						</div>
+					</div>
+				</div>
+
 				<div class="copy-row">
 					<span style="font-size: 12px; color: var(--muted)"
 						>Имя:</span
@@ -1247,10 +1295,13 @@
 			// ─────────────────────────────────────────────────────────────
 			// SVG builder
 			// ─────────────────────────────────────────────────────────────
-			function buildSVG(icon) {
+			function buildSVG(icon, color = null) {
 				const w = icon.width || currentW;
 				const h = icon.height || currentH;
-				return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${icon.body || ''}</svg>`;
+				const colorAttrs = color
+					? ` fill="${color}" style="color:${color}"`
+					: '';
+				return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"${colorAttrs}>${icon.body || ''}</svg>`;
 			}
 
 			// ─────────────────────────────────────────────────────────────
@@ -1262,7 +1313,6 @@
 			function openModal(name, icon) {
 				_modalName = `${currentPrefix}:${name}`;
 				_modalIcon = icon;
-				const svgStr = buildSVG(icon);
 				const w = icon.width || currentW;
 				const h = icon.height || currentH;
 
@@ -1272,8 +1322,15 @@
 				document.getElementById('m-preview').innerHTML =
 					`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" width="80" height="80">${icon.body || ''}</svg>`;
 				document.getElementById('m-name-tag').textContent = _modalName;
-				document.getElementById('m-code').textContent = svgStr;
+				document.getElementById('m-code').textContent = buildSVG(icon);
 				document.getElementById('overlay').classList.add('open');
+
+				// Reset colour picker
+				cpEnabled = false;
+				cpHue = 220;
+				cpSat = 80;
+				cpLight = 50;
+				cpInit();
 			}
 
 			function closeModal() {
@@ -1299,15 +1356,18 @@
 			document
 				.getElementById('m-copy-svg')
 				.addEventListener('click', () =>
-					copyText(buildSVG(_modalIcon))
+					copyText(
+						buildSVG(_modalIcon, cpEnabled ? cpGetHex() : null)
+					)
 				);
 
 			document
 				.getElementById('m-dl-svg')
 				.addEventListener('click', () => {
-					const blob = new Blob([buildSVG(_modalIcon)], {
-						type: 'image/svg+xml',
-					});
+					const blob = new Blob(
+						[buildSVG(_modalIcon, cpEnabled ? cpGetHex() : null)],
+						{ type: 'image/svg+xml' }
+					);
 					download(
 						URL.createObjectURL(blob),
 						_modalName.replace(':', '-') + '.svg'
@@ -1318,7 +1378,10 @@
 				.getElementById('m-dl-png')
 				.addEventListener('click', () => {
 					const size = 256;
-					const svgStr = buildSVG(_modalIcon);
+					const svgStr = buildSVG(
+						_modalIcon,
+						cpEnabled ? cpGetHex() : null
+					);
 					const img = new Image();
 					const blob = new Blob([svgStr], { type: 'image/svg+xml' });
 					const url = URL.createObjectURL(blob);
@@ -1350,6 +1413,343 @@
 				a.click();
 				a.remove();
 			}
+
+			// ─────────────────────────────────────────────────────────────
+			// Color Picker
+			// ─────────────────────────────────────────────────────────────
+			let cpHue = 220;
+			let cpSat = 80;
+			let cpLight = 50;
+			let cpEnabled = false;
+
+			const CP_PRESETS = [
+				{ hex: '#ffffff', label: 'Белый' },
+				{ hex: '#000000', label: 'Чёрный' },
+				{ hex: '#6c63ff', label: 'Акцент' },
+				{ hex: '#4dd0e1', label: 'Циан' },
+				{ hex: '#ef5350', label: 'Красный' },
+				{ hex: '#66bb6a', label: 'Зелёный' },
+				{ hex: '#ffa726', label: 'Оранжевый' },
+				{ hex: '#ab47bc', label: 'Фиолетовый' },
+				{ hex: '#29b6f6', label: 'Голубой' },
+				{ hex: '#ff7043', label: 'Коралл' },
+			];
+
+			function hue2rgb(p, q, t) {
+				if (t < 0) t += 1;
+				if (t > 1) t -= 1;
+				if (t < 1 / 6) return p + (q - p) * 6 * t;
+				if (t < 1 / 2) return q;
+				if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+				return p;
+			}
+
+			function hslToRgb(h, s, l) {
+				h /= 360;
+				s /= 100;
+				l /= 100;
+				let r, g, b;
+				if (s === 0) {
+					r = g = b = l;
+				} else {
+					const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+					const p = 2 * l - q;
+					r = hue2rgb(p, q, h + 1 / 3);
+					g = hue2rgb(p, q, h);
+					b = hue2rgb(p, q, h - 1 / 3);
+				}
+				return [
+					Math.round(r * 255),
+					Math.round(g * 255),
+					Math.round(b * 255),
+				];
+			}
+
+			function rgbToHsl(r, g, b) {
+				r /= 255;
+				g /= 255;
+				b /= 255;
+				const max = Math.max(r, g, b),
+					min = Math.min(r, g, b);
+				let h,
+					s,
+					l = (max + min) / 2;
+				if (max === min) {
+					h = s = 0;
+				} else {
+					const d = max - min;
+					s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+					switch (max) {
+						case r:
+							h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+							break;
+						case g:
+							h = ((b - r) / d + 2) / 6;
+							break;
+						case b:
+							h = ((r - g) / d + 4) / 6;
+							break;
+					}
+				}
+				return [h * 360, s * 100, l * 100];
+			}
+
+			function rgbToHex(r, g, b) {
+				return (
+					'#' +
+					[r, g, b]
+						.map((v) => v.toString(16).padStart(2, '0'))
+						.join('')
+				);
+			}
+
+			function hexToRgb(hex) {
+				const m = hex.match(
+					/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i
+				);
+				return m
+					? [
+							parseInt(m[1], 16),
+							parseInt(m[2], 16),
+							parseInt(m[3], 16),
+						]
+					: null;
+			}
+
+			function cpGetHex() {
+				const [r, g, b] = hslToRgb(cpHue, cpSat, cpLight);
+				return rgbToHex(r, g, b);
+			}
+
+			function drawColorWheel(canvas) {
+				const ctx = canvas.getContext('2d');
+				const size = canvas.width;
+				const cx = size / 2,
+					cy = size / 2;
+				const r = size / 2 - 1;
+				const imgData = ctx.createImageData(size, size);
+				const data = imgData.data;
+				for (let y = 0; y < size; y++) {
+					for (let x = 0; x < size; x++) {
+						const dx = x - cx,
+							dy = y - cy;
+						const dist = Math.sqrt(dx * dx + dy * dy);
+						if (dist <= r) {
+							const angle =
+								((Math.atan2(dy, dx) * 180) / Math.PI + 360) %
+								360;
+							const sat = (dist / r) * 100;
+							const [rr, gg, bb] = hslToRgb(angle, sat, 50);
+							const idx = (y * size + x) * 4;
+							data[idx] = rr;
+							data[idx + 1] = gg;
+							data[idx + 2] = bb;
+							data[idx + 3] = 255;
+						}
+					}
+				}
+				ctx.putImageData(imgData, 0, 0);
+			}
+
+			function cpUpdateLightSlider() {
+				const [r, g, b] = hslToRgb(cpHue, cpSat, 50);
+				const hex = rgbToHex(r, g, b);
+				const track = document.getElementById('cp-light-track');
+				if (track) {
+					track.style.background = `linear-gradient(to right, #000, ${hex}, #fff)`;
+				}
+			}
+
+			function cpUpdateCursor() {
+				const canvas = document.getElementById('cp-wheel');
+				const cursor = document.getElementById('cp-cursor');
+				if (!canvas || !cursor) return;
+				const cx = canvas.width / 2,
+					cy = canvas.height / 2;
+				const radius = (canvas.width / 2 - 1) * (cpSat / 100);
+				const angle = (cpHue * Math.PI) / 180;
+				const x = cx + radius * Math.cos(angle);
+				const y = cy + radius * Math.sin(angle);
+				cursor.style.left = x + 'px';
+				cursor.style.top = y + 'px';
+			}
+
+			function cpUpdateUI() {
+				const hex = cpEnabled ? cpGetHex() : null;
+				const hexInput = document.getElementById('cp-hex');
+				const swatch = document.getElementById('cp-swatch');
+				if (hexInput) hexInput.value = hex || '';
+				if (swatch) swatch.style.background = hex || 'transparent';
+				document.querySelectorAll('.cp-preset').forEach((el) => {
+					el.classList.toggle(
+						'cp-active',
+						!!hex &&
+							el.dataset.hex.toLowerCase() === hex.toLowerCase()
+					);
+				});
+				const slider = document.getElementById('cp-light');
+				if (slider) slider.value = cpLight;
+				cpUpdateLightSlider();
+				cpUpdateCursor();
+			}
+
+			function cpUpdatePreview() {
+				if (!_modalIcon) return;
+				const w = _modalIcon.width || currentW;
+				const h = _modalIcon.height || currentH;
+				const color = cpEnabled ? cpGetHex() : null;
+				const colorAttrs = color
+					? ` fill="${color}" style="color:${color}"`
+					: '';
+				document.getElementById('m-preview').innerHTML =
+					`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" width="80" height="80"${colorAttrs}>${_modalIcon.body || ''}</svg>`;
+				document.getElementById('m-code').textContent = buildSVG(
+					_modalIcon,
+					color
+				);
+			}
+
+			function cpApply() {
+				cpUpdateUI();
+				cpUpdatePreview();
+			}
+
+			function cpFromHex(hex) {
+				const rgb = hexToRgb(hex);
+				if (!rgb) return;
+				const [h, s, l] = rgbToHsl(...rgb);
+				cpHue = h;
+				cpSat = s;
+				cpLight = l;
+				cpEnabled = true;
+				cpApply();
+			}
+
+			function cpInitPresets() {
+				const wrap = document.getElementById('cp-presets');
+				if (!wrap || wrap.dataset.ready) return;
+				wrap.dataset.ready = '1';
+				for (const p of CP_PRESETS) {
+					const el = document.createElement('div');
+					el.className = 'cp-preset';
+					el.title = p.label;
+					el.dataset.hex = p.hex;
+					el.style.background = p.hex;
+					if (p.hex === '#ffffff' || p.hex === '#000000') {
+						el.style.border = '2px solid #666';
+					}
+					el.addEventListener('click', () => cpFromHex(p.hex));
+					wrap.appendChild(el);
+				}
+			}
+
+			function cpSetupWheel() {
+				const canvas = document.getElementById('cp-wheel');
+				if (!canvas || canvas.dataset.ready) return;
+				canvas.dataset.ready = '1';
+				drawColorWheel(canvas);
+
+				let dragging = false;
+
+				function pickFromEvent(e) {
+					const rect = canvas.getBoundingClientRect();
+					const clientX = e.touches
+						? e.touches[0].clientX
+						: e.clientX;
+					const clientY = e.touches
+						? e.touches[0].clientY
+						: e.clientY;
+					const scaleX = canvas.width / rect.width;
+					const scaleY = canvas.height / rect.height;
+					const x = (clientX - rect.left) * scaleX;
+					const y = (clientY - rect.top) * scaleY;
+					const cx = canvas.width / 2,
+						cy = canvas.height / 2;
+					const dx = x - cx,
+						dy = y - cy;
+					const dist = Math.sqrt(dx * dx + dy * dy);
+					const r = canvas.width / 2 - 1;
+					if (dist <= r + 6) {
+						cpHue =
+							((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
+						cpSat = Math.min(100, (dist / r) * 100);
+						cpEnabled = true;
+						cpApply();
+					}
+				}
+
+				canvas.addEventListener('mousedown', (e) => {
+					dragging = true;
+					pickFromEvent(e);
+				});
+				canvas.addEventListener(
+					'touchstart',
+					(e) => {
+						dragging = true;
+						pickFromEvent(e);
+						e.preventDefault();
+					},
+					{ passive: false }
+				);
+				document.addEventListener('mousemove', (e) => {
+					if (dragging) pickFromEvent(e);
+				});
+				document.addEventListener(
+					'touchmove',
+					(e) => {
+						if (dragging) pickFromEvent(e);
+					},
+					{ passive: false }
+				);
+				document.addEventListener('mouseup', () => {
+					dragging = false;
+				});
+				document.addEventListener('touchend', () => {
+					dragging = false;
+				});
+			}
+
+			function cpInit() {
+				cpSetupWheel();
+				cpInitPresets();
+				const slider = document.getElementById('cp-light');
+				if (slider) slider.value = cpLight;
+				const hexInput = document.getElementById('cp-hex');
+				if (hexInput) hexInput.value = '';
+				const swatch = document.getElementById('cp-swatch');
+				if (swatch) swatch.style.background = 'transparent';
+				document
+					.querySelectorAll('.cp-preset')
+					.forEach((el) => el.classList.remove('cp-active'));
+				cpUpdateLightSlider();
+				cpUpdateCursor();
+			}
+
+			document
+				.getElementById('cp-light')
+				.addEventListener('input', (e) => {
+					cpLight = parseInt(e.target.value);
+					if (cpSat > 0) cpEnabled = true;
+					cpApply();
+				});
+
+			document
+				.getElementById('cp-hex')
+				.addEventListener('change', (e) => {
+					let v = e.target.value.trim();
+					if (!v.startsWith('#')) v = '#' + v;
+					if (/^#[0-9a-f]{6}$/i.test(v)) cpFromHex(v);
+				});
+
+			document
+				.getElementById('cp-reset')
+				.addEventListener('click', () => {
+					cpEnabled = false;
+					cpHue = 220;
+					cpSat = 80;
+					cpLight = 50;
+					cpApply();
+				});
 
 			// ─────────────────────────────────────────────────────────────
 			// Toast
