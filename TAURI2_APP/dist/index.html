@@ -1029,9 +1029,9 @@
 							matchClass;
 						el.dataset.prefix = prefix;
 						el.innerHTML = `
-        <span class="coll-name" title="${meta.name}">${meta.name}</span>
-        <span class="coll-count">${countText}</span>
-      `;
+			      <span class="coll-name" title="${meta.name}">${meta.name}</span>
+			      <span class="coll-count">${countText}</span>
+			    `;
 						el.addEventListener('click', () =>
 							loadCollection(prefix)
 						);
@@ -1116,12 +1116,12 @@
 			function setMainLoading(prefix) {
 				const meta = collections[prefix] || {};
 				document.getElementById('main').innerHTML = `
-    <div class="toolbar">
-      <h2>${meta.name || prefix}</h2>
-      <span class="meta">${(meta.total || 0).toLocaleString()} иконок${meta.license ? ' · ' + meta.license.title : ''}</span>
-    </div>
-    <div class="state-msg"><div class="spinner"></div>Загрузка…</div>
-  `;
+			  <div class="toolbar">
+			    <h2>${meta.name || prefix}</h2>
+			    <span class="meta">${(meta.total || 0).toLocaleString()} иконок${meta.license ? ' · ' + meta.license.title : ''}</span>
+			  </div>
+			  <div class="state-msg"><div class="spinner"></div>Загрузка…</div>
+			`;
 			}
 
 			// ─────────────────────────────────────────────────────────────
@@ -1141,18 +1141,18 @@
 
 				if (reset) {
 					main.innerHTML = `
-      <div class="toolbar">
-        <h2>${meta.name || currentPrefix}</h2>
-        <span class="meta" id="count-label">${filteredNames.length.toLocaleString()} иконок</span>
-        <div class="size-btns">
-          <button class="size-btn ${iconSize === 'small' ? 'active' : ''}" data-size="small">S</button>
-          <button class="size-btn ${iconSize === 'medium' ? 'active' : ''}" data-size="medium">M</button>
-          <button class="size-btn ${iconSize === 'large' ? 'active' : ''}" data-size="large">L</button>
-        </div>
-      </div>
-      <div id="grid" class="${iconSize}"></div>
-      <div id="sentinel"></div>
-    `;
+			    <div class="toolbar">
+			      <h2>${meta.name || currentPrefix}</h2>
+			      <span class="meta" id="count-label">${filteredNames.length.toLocaleString()} иконок</span>
+			      <div class="size-btns">
+			        <button class="size-btn ${iconSize === 'small' ? 'active' : ''}" data-size="small">S</button>
+			        <button class="size-btn ${iconSize === 'medium' ? 'active' : ''}" data-size="medium">M</button>
+			        <button class="size-btn ${iconSize === 'large' ? 'active' : ''}" data-size="large">L</button>
+			      </div>
+			    </div>
+			    <div id="grid" class="${iconSize}"></div>
+			    <div id="sentinel"></div>
+			  `;
 					main.querySelectorAll('.size-btn').forEach((btn) =>
 						btn.addEventListener('click', () => {
 							iconSize = btn.dataset.size;
@@ -1191,9 +1191,9 @@
 					tile.className = 'tile';
 					tile.title = name;
 					tile.innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${icon.body || ''}</svg>
-      <div class="iname">${name}</div>
-    `;
+			    <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${icon.body || ''}</svg>
+			    <div class="iname">${name}</div>
+			  `;
 					tile.addEventListener('click', () => openModal(name, icon));
 					frag.appendChild(tile);
 				}
@@ -1252,11 +1252,26 @@
 					.replace(/"/g, '&quot;');
 			}
 
-			// ─── Russian search dictionary ───────────────────────────────
+			// ─── Russian search dictionary (full) ────────────────────────
 			const RU_MAP = {
-				// Навигация и стрелки
-				стрелка: ['arrow'],
-				стрелки: ['arrow'],
+				// ── Стиль / модификаторы ──────────────────────────────────
+				контур: ['outline'],
+				контурный: ['outline'],
+				линейный: ['outline', 'line'],
+				заполненный: ['filled', 'solid', 'fill'],
+				полный: ['filled', 'solid', 'fill'],
+				сплошной: ['solid', 'filled'],
+				округлый: ['rounded', 'round', 'circle'],
+				острый: ['sharp'],
+				обычный: ['regular'],
+				жирный: ['bold'],
+				тонкий: ['thin', 'light'],
+				двухцветный: ['duotone', 'twotone'],
+				плоский: ['flat'],
+				половина: ['half'],
+				штриховой: ['dashed'],
+				двойной: ['double'],
+				// ── Направления ──────────────────────────────────────────
 				влево: ['left'],
 				вправо: ['right'],
 				вверх: ['up'],
@@ -1264,47 +1279,179 @@
 				назад: ['back', 'previous', 'left'],
 				вперёд: ['forward', 'next', 'right'],
 				вперед: ['forward', 'next', 'right'],
-				// Общий UI
-				дом: ['home'],
-				домой: ['home'],
-				поиск: ['search'],
-				найти: ['search'],
-				меню: ['menu', 'hamburger'],
-				настройки: ['settings', 'gear', 'cog'],
-				настройка: ['settings', 'gear'],
-				параметры: ['settings', 'options'],
-				фильтр: ['filter'],
-				сортировка: ['sort'],
-				закладка: ['bookmark'],
-				тег: ['tag', 'label'],
-				// Пользователи
+				горизонтальный: ['horizontal'],
+				вертикальный: ['vertical'],
+				диагональный: ['diagonal'],
+				верхний: ['top'],
+				нижний: ['bottom'],
+				левый: ['left'],
+				правый: ['right'],
+				центр: ['center', 'middle'],
+				центральный: ['center', 'middle'],
+				угол: ['corner', 'angle'],
+				// ── Навигация ─────────────────────────────────────────────
+				стрелка: ['arrow'],
+				стрелки: ['arrow', 'arrows'],
+				шеврон: ['chevron'],
+				каретка: ['caret'],
+				компас: ['compass'],
+				навигация: ['navigation', 'compass'],
+				направление: ['direction'],
+				маршрут: ['directions', 'route'],
+				// ── Люди ──────────────────────────────────────────────────
+				человек: ['person', 'user'],
+				люди: ['people', 'users', 'group'],
+				мужчина: ['man', 'male'],
+				женщина: ['woman', 'female'],
+				мальчик: ['boy'],
+				девочка: ['girl'],
+				ребёнок: ['child', 'baby'],
+				ребенок: ['child', 'baby'],
+				младенец: ['baby'],
+				семья: ['family'],
+				// ── Тело ──────────────────────────────────────────────────
+				рука: ['hand'],
+				руки: ['hands'],
+				кулак: ['fist'],
+				палец: ['finger'],
+				пальцы: ['finger'],
+				глаз: ['eye', 'view'],
+				ухо: ['ear'],
+				рот: ['mouth'],
+				голова: ['head'],
+				лицо: ['face'],
+				отпечаток: ['fingerprint'],
+				// ── Аккаунт / пользователи ───────────────────────────────
 				пользователь: ['user', 'person', 'account'],
 				юзер: ['user', 'person'],
-				люди: ['people', 'users', 'group'],
-				человек: ['person', 'user'],
 				группа: ['group', 'team', 'users'],
 				команда: ['team', 'group'],
 				аватар: ['avatar', 'user'],
 				профиль: ['profile', 'user', 'account'],
 				аккаунт: ['account', 'user'],
-				// Коммуникации
-				сообщение: ['message', 'chat', 'comment'],
-				сообщения: ['message', 'chat'],
+				значок: ['badge'],
+				значки: ['badge'],
+				// ── Файлы / документы ────────────────────────────────────
+				файл: ['file', 'document'],
+				файлы: ['file'],
+				папка: ['folder', 'directory'],
+				документ: ['document', 'file'],
+				документы: ['document'],
+				архив: ['archive', 'zip'],
+				блокнот: ['notebook', 'notes'],
+				заметка: ['note'],
+				заметки: ['notes', 'note'],
+				буфер: ['clipboard'],
+				вложение: ['paperclip', 'attachment'],
+				страница: ['page', 'document'],
+				книга: ['book', 'library'],
+				библиотека: ['library', 'book'],
+				скрепка: ['paperclip'],
+				// ── Текст / форматирование ───────────────────────────────
+				текст: ['text', 'type'],
+				шрифт: ['font', 'text'],
+				курсив: ['italic'],
+				подчёркивание: ['underline'],
+				подчеркивание: ['underline'],
+				выравнивание: ['align'],
+				отступ: ['indent'],
+				цитата: ['quote'],
+				абзац: ['paragraph'],
+				заголовок: ['header', 'heading'],
+				список: ['list'],
+				строка: ['row', 'line'],
+				столбец: ['column'],
+				таблица: ['table', 'grid'],
+				// ── Коммуникации ─────────────────────────────────────────
 				почта: ['mail', 'email', 'envelope'],
 				письмо: ['mail', 'email', 'envelope'],
+				конверт: ['envelope', 'mail'],
+				сообщение: ['message', 'chat', 'comment'],
+				сообщения: ['message', 'chat'],
+				чат: ['chat', 'message', 'bubble'],
+				комментарий: ['comment', 'chat'],
 				уведомление: ['notification', 'bell'],
 				уведомления: ['notification', 'bell'],
+				колокол: ['bell', 'notification'],
 				звонок: ['call', 'phone'],
 				телефон: ['phone', 'call'],
-				чат: ['chat', 'message'],
-				комментарий: ['comment', 'chat'],
-				// Действия
+				рассылка: ['mail', 'broadcast'],
+				// ── Медиа ─────────────────────────────────────────────────
+				фото: ['photo', 'image', 'picture'],
+				фотография: ['photo', 'image'],
+				изображение: ['image', 'picture', 'photo'],
+				картинка: ['image', 'picture'],
+				галерея: ['gallery', 'photo'],
+				видео: ['video', 'film', 'movie'],
+				фильм: ['film', 'movie', 'video'],
+				кино: ['movie', 'film'],
+				музыка: ['music', 'audio'],
+				звук: ['audio', 'sound', 'volume'],
+				громкость: ['volume'],
+				динамик: ['speaker', 'volume'],
+				наушники: ['headphones', 'headset'],
+				микрофон: ['microphone', 'mic'],
+				камера: ['camera'],
+				воспроизведение: ['play'],
+				воспроизвести: ['play'],
+				пауза: ['pause'],
+				стоп: ['stop'],
+				запись: ['record'],
+				перемешать: ['shuffle'],
+				повтор: ['repeat', 'loop'],
+				перемотка: ['rewind', 'fast'],
+				следующий: ['next', 'forward'],
+				предыдущий: ['previous', 'back'],
+				пропустить: ['skip'],
+				трансляция: ['cast', 'broadcast'],
+				субтитры: ['subtitles', 'caption'],
+				// ── UI-элементы ───────────────────────────────────────────
+				домой: ['home'],
+				дом: ['home'],
+				поиск: ['search'],
+				найти: ['search'],
+				меню: ['menu', 'hamburger'],
+				настройки: ['settings', 'gear', 'cog'],
+				настройка: ['settings', 'gear', 'cog'],
+				параметры: ['settings', 'options'],
+				фильтр: ['filter'],
+				сортировка: ['sort'],
+				закладка: ['bookmark'],
+				тег: ['tag', 'label'],
+				метка: ['tag', 'label', 'marker'],
+				сетка: ['grid'],
+				вкладка: ['tab'],
+				панель: ['panel', 'sidebar', 'toolbar'],
+				кнопка: ['button'],
+				переключатель: ['toggle', 'switch'],
+				слайдер: ['slider', 'range'],
+				форма: ['form', 'input'],
+				поле: ['field', 'input', 'form'],
+				окно: ['window'],
+				браузер: ['browser', 'window'],
+				приложение: ['app', 'apps'],
+				экран: ['screen', 'display', 'monitor'],
+				прокрутка: ['scroll'],
+				полоса: ['bar'],
+				курсор: ['cursor'],
+				выбор: ['select', 'selection'],
+				ластик: ['eraser'],
+				масштаб: ['zoom'],
+				лупа: ['magnifying', 'zoom', 'search'],
+				развернуть: ['expand', 'maximize'],
+				свернуть: ['minimize', 'collapse'],
+				полный_экран: ['fullscreen', 'full'],
+				разделить: ['split'],
+				слой: ['layer'],
+				слои: ['layers'],
+				// ── Действия ─────────────────────────────────────────────
 				добавить: ['add', 'plus', 'create'],
-				создать: ['create', 'add', 'plus', 'new'],
+				создать: ['create', 'add', 'new'],
 				удалить: ['delete', 'trash', 'remove'],
-				редактировать: ['edit', 'pencil', 'pen'],
+				корзина: ['trash', 'delete', 'basket'],
+				редактировать: ['edit', 'pencil'],
 				изменить: ['edit', 'pencil'],
-				сохранить: ['save', 'floppy'],
+				сохранить: ['save'],
 				скачать: ['download'],
 				загрузить: ['upload'],
 				поделиться: ['share'],
@@ -1317,47 +1464,33 @@
 				обновление: ['refresh', 'update', 'sync'],
 				синхронизация: ['sync', 'refresh'],
 				синхронизировать: ['sync'],
-				открыть: ['open', 'launch'],
+				открыть: ['open'],
 				закрыть: ['close'],
 				отправить: ['send'],
 				печать: ['print', 'printer'],
 				импорт: ['import'],
 				экспорт: ['export'],
-				// Файлы
-				файл: ['file', 'document'],
-				файлы: ['files'],
-				папка: ['folder', 'directory'],
-				папки: ['folder'],
-				документ: ['document', 'file'],
-				документы: ['documents'],
-				архив: ['archive', 'zip'],
-				текст: ['text', 'type'],
-				// Медиа
-				фото: ['photo', 'image', 'picture'],
-				фотография: ['photo', 'image'],
-				изображение: ['image', 'picture', 'photo'],
-				картинка: ['image', 'picture'],
-				видео: ['video', 'film', 'movie'],
-				музыка: ['music', 'audio'],
-				звук: ['audio', 'sound', 'volume'],
-				наушники: ['headphones', 'headset'],
-				динамик: ['speaker', 'volume'],
-				микрофон: ['microphone', 'mic'],
-				камера: ['camera'],
-				воспроизведение: ['play'],
-				пауза: ['pause'],
-				стоп: ['stop'],
-				громкость: ['volume'],
-				// Безопасность
-				замок: ['lock', 'security'],
-				разблокировать: ['unlock'],
-				ключ: ['key', 'password'],
-				пароль: ['password', 'key', 'lock'],
-				безопасность: ['security', 'shield', 'lock'],
-				щит: ['shield', 'security'],
-				// Статус
-				галочка: ['check', 'tick', 'success'],
-				готово: ['check', 'done', 'success'],
+				переместить: ['move'],
+				перетащить: ['drag'],
+				вставить_текст: ['insert'],
+				заменить: ['swap', 'replace', 'exchange'],
+				объединить: ['merge'],
+				вставить_ветку: ['merge'],
+				повернуть: ['rotate'],
+				отразить: ['flip'],
+				обрезать: ['crop'],
+				выделить: ['select'],
+				прикрепить: ['pin', 'anchor'],
+				открепить: ['unpin'],
+				связать: ['link', 'connect'],
+				отвязать: ['unlink'],
+				увеличить: ['zoom', 'increase'],
+				уменьшить: ['zoom', 'decrease'],
+				нарисовать: ['draw', 'pen', 'brush'],
+				// ── Статус ────────────────────────────────────────────────
+				галочка: ['check', 'checkmark', 'tick'],
+				готово: ['check', 'done'],
+				выполнено: ['done', 'check'],
 				ошибка: ['error', 'alert', 'warning'],
 				предупреждение: ['warning', 'alert'],
 				информация: ['info', 'information'],
@@ -1365,38 +1498,61 @@
 				вопрос: ['question', 'help'],
 				успех: ['success', 'check'],
 				загрузка: ['loading', 'spinner', 'progress'],
-				// Объекты
-				звезда: ['star', 'favorite'],
-				сердце: ['heart', 'like', 'love'],
-				глаз: ['eye', 'view', 'show'],
-				скрыть: ['hide', 'eye-off'],
-				лампочка: ['bulb', 'idea', 'light'],
-				идея: ['idea', 'bulb', 'light'],
-				флаг: ['flag'],
-				// Время
+				запрет: ['prohibited', 'block', 'ban'],
+				отмена: ['cancel', 'dismiss'],
+				пустой: ['empty'],
+				доступно: ['available'],
+				// ── Безопасность ─────────────────────────────────────────
+				замок: ['lock'],
+				закрытый: ['locked', 'lock'],
+				разблокировать: ['unlock'],
+				открытый_замок: ['unlock'],
+				ключ: ['key', 'password'],
+				пароль: ['password', 'key'],
+				безопасность: ['security', 'shield'],
+				щит: ['shield', 'security'],
+				конфиденциальность: ['privacy', 'security'],
+				// ── Время ─────────────────────────────────────────────────
 				время: ['time', 'clock'],
 				часы: ['clock', 'time', 'watch'],
+				дата: ['date', 'calendar'],
 				календарь: ['calendar', 'date'],
-				история: ['history', 'clock'],
-				// Местоположение
+				будильник: ['alarm', 'clock'],
+				таймер: ['timer', 'clock'],
+				секундомер: ['stopwatch'],
+				история: ['history'],
+				расписание: ['schedule', 'calendar'],
+				// ── Местоположение ────────────────────────────────────────
 				карта: ['map'],
 				местоположение: ['location', 'pin', 'marker'],
-				адрес: ['location', 'address', 'pin'],
+				адрес: ['location', 'address', 'pin', 'marker'],
+				пин: ['pin', 'location'],
+				маркер: ['marker', 'pin'],
 				глобус: ['globe', 'world', 'earth'],
-				мир: ['world', 'globe'],
-				земля: ['earth', 'globe'],
-				// Финансы
-				деньги: ['money', 'coin', 'dollar'],
+				мир: ['world', 'globe', 'earth'],
+				земля: ['earth', 'globe', 'world'],
+				дорога: ['road', 'route'],
+				// ── Финансы ───────────────────────────────────────────────
+				деньги: ['money', 'coin', 'dollar', 'cash'],
 				монета: ['coin', 'money'],
+				наличные: ['cash', 'money'],
 				банк: ['bank'],
 				кошелёк: ['wallet'],
 				кошелек: ['wallet'],
-				корзина: ['cart', 'basket', 'trash'],
-				магазин: ['shop', 'store', 'cart'],
+				корзина_магазин: ['cart', 'basket', 'shopping'],
+				магазин: ['shop', 'store'],
 				покупки: ['shopping', 'cart'],
 				покупка: ['shopping', 'cart'],
 				подарок: ['gift'],
-				// Устройства
+				доллар: ['dollar'],
+				евро: ['euro'],
+				процент: ['percent'],
+				кредитная: ['credit', 'card'],
+				чек: ['receipt', 'check'],
+				квитанция: ['receipt'],
+				оплата: ['payment', 'pay'],
+				цена: ['price', 'tag'],
+				// ── Устройства ────────────────────────────────────────────
 				компьютер: ['computer', 'desktop'],
 				ноутбук: ['laptop', 'computer'],
 				монитор: ['monitor', 'display', 'screen'],
@@ -1407,58 +1563,145 @@
 				клавиатура: ['keyboard'],
 				мышь: ['mouse'],
 				принтер: ['printer', 'print'],
-				// Интерфейс
-				список: ['list'],
-				сетка: ['grid'],
-				таблица: ['table', 'grid'],
-				вкладка: ['tab'],
-				панель: ['panel', 'sidebar', 'toolbar'],
-				кнопка: ['button'],
-				переключатель: ['toggle', 'switch'],
-				слайдер: ['slider', 'range'],
-				форма: ['form', 'input'],
-				// Природа и погода
-				солнце: ['sun', 'sunny'],
-				луна: ['moon', 'night'],
-				облако: ['cloud'],
-				дождь: ['rain'],
-				снег: ['snow', 'snowflake'],
-				огонь: ['fire', 'flame'],
-				вода: ['water'],
-				// Транспорт
-				самолёт: ['plane', 'airplane', 'flight'],
-				самолет: ['plane', 'airplane', 'flight'],
-				автомобиль: ['car'],
-				машина: ['car'],
-				велосипед: ['bike', 'bicycle'],
-				поезд: ['train'],
-				корабль: ['ship', 'boat'],
-				ракета: ['rocket'],
-				// Аналитика
+				сканер: ['scanner', 'scan'],
+				батарея: ['battery'],
+				зарядка: ['charging', 'charge'],
+				bluetooth: ['bluetooth'],
+				бесприводная: ['wireless'],
+				usb: ['usb'],
+				роутер: ['router', 'wifi'],
+				датчик: ['sensor'],
+				дрон: ['drone'],
+				// ── Сеть / интернет ──────────────────────────────────────
+				вайфай: ['wifi'],
+				сигнал: ['signal', 'wifi'],
+				ссылка: ['link'],
+				якорь: ['anchor'],
+				rss: ['rss'],
+				qr: ['qr', 'barcode'],
+				штрихкод: ['barcode', 'qr'],
+				сеть: ['network', 'wifi'],
+				подключение: ['connect', 'link', 'network'],
+				// ── Разработка ───────────────────────────────────────────
+				код: ['code'],
+				терминал: ['terminal', 'console'],
+				сервер: ['server'],
+				база: ['database'],
+				данные: ['data', 'database'],
+				гит: ['git'],
+				ветка: ['branch'],
+				слияние: ['merge'],
+				баг: ['bug'],
+				инструменты: ['tools'],
+				инструмент: ['tool', 'wrench'],
+				гаечный: ['wrench'],
+				// ── Аналитика / бизнес ───────────────────────────────────
 				график: ['chart', 'graph'],
 				диаграмма: ['chart', 'diagram'],
 				аналитика: ['analytics', 'chart'],
 				статистика: ['chart', 'statistics'],
 				тренд: ['trend'],
-				// Разработка
-				код: ['code', 'terminal'],
-				терминал: ['terminal', 'console'],
-				сервер: ['server', 'database'],
-				база: ['database'],
-				данные: ['data', 'database'],
-				// Модификаторы
+				дашборд: ['dashboard'],
+				прогресс: ['progress', 'loading'],
+				отчёт: ['report'],
+				отчет: ['report'],
+				задача: ['task', 'todo'],
+				проект: ['project'],
+				встреча: ['meeting', 'calendar'],
+				презентация: ['presentation', 'slides'],
+				портфель: ['briefcase', 'portfolio'],
+				офис: ['office', 'building'],
+				бизнес: ['business'],
+				работа: ['work', 'briefcase'],
+				доска: ['board', 'dashboard'],
+				// ── Здоровье / медицина ──────────────────────────────────
+				медицина: ['medical', 'health'],
+				больница: ['hospital', 'medical'],
+				здоровье: ['health', 'medical'],
+				сердце: ['heart', 'love'],
+				кровь: ['blood'],
+				вирус: ['virus'],
+				таблетка: ['medicine', 'pill'],
+				аптечка: ['medical', 'kit'],
+				// ── Природа / погода ─────────────────────────────────────
+				солнце: ['sun', 'sunny'],
+				луна: ['moon', 'night'],
+				облако: ['cloud'],
+				дождь: ['rain'],
+				снег: ['snow'],
+				снежинка: ['snowflake', 'snow'],
+				огонь: ['fire', 'flame'],
+				вода: ['water', 'drop'],
+				капля: ['drop', 'water'],
+				лист: ['leaf'],
+				цветок: ['flower'],
+				ветер: ['wind'],
+				волна: ['wave'],
+				гора: ['mountain'],
+				лес: ['tree', 'forest'],
+				дерево: ['tree'],
+				планета: ['planet', 'globe'],
+				радуга: ['rainbow'],
+				// ── Транспорт ───────────────────────────────────────────
+				автомобиль: ['car'],
+				машина: ['car'],
+				самолёт: ['plane', 'airplane', 'flight'],
+				самолет: ['plane', 'airplane', 'flight'],
+				поезд: ['train'],
+				автобус: ['bus'],
+				велосипед: ['bike', 'bicycle'],
+				грузовик: ['truck'],
+				корабль: ['ship', 'boat'],
+				лодка: ['boat', 'ship'],
+				ракета: ['rocket'],
+				такси: ['taxi', 'car'],
+				мотоцикл: ['motorcycle', 'bike'],
+				// ── Объекты / предметы ───────────────────────────────────
+				звезда: ['star', 'favorite'],
+				лампочка: ['bulb', 'lightbulb', 'idea'],
+				идея: ['idea', 'bulb'],
+				флаг: ['flag'],
+				корона: ['crown'],
+				трофей: ['trophy', 'award'],
+				медаль: ['medal', 'award'],
+				кофе: ['coffee', 'cup'],
+				стакан: ['glass', 'cup'],
+				бутылка: ['bottle'],
+				кольцо: ['ring'],
+				ножницы: ['scissors', 'cut'],
+				скрипка: ['tool'],
+				пазл: ['puzzle'],
+				кубик: ['cube', 'dice'],
+				магнит: ['magnet'],
+				// ── Игры / развлечения ───────────────────────────────────
+				игра: ['game'],
+				геймпад: ['gamepad', 'controller'],
+				игральная: ['dice', 'game'],
+				шахматы: ['chess'],
+				спорт: ['sports'],
+				мяч: ['ball'],
+				// ── Связь / соцсети ──────────────────────────────────────
+				поделиться_соцсети: ['share'],
+				лайк: ['like', 'heart', 'thumbs'],
+				подписка: ['subscription'],
+				// ── Модификаторы / формы ─────────────────────────────────
 				плюс: ['plus', 'add'],
 				минус: ['minus', 'remove'],
-				крест: ['cross', 'x', 'close'],
-				крестик: ['cross', 'x', 'close'],
-				круглый: ['circle', 'round'],
+				крест: ['cross', 'close'],
+				крестик: ['cross', 'close'],
+				круг: ['circle', 'round'],
+				круглый: ['circle', 'round', 'rounded'],
+				квадрат: ['square'],
 				квадратный: ['square'],
-				контур: ['outline'],
-				контурный: ['outline'],
-				заполненный: ['filled', 'solid'],
-				тонкий: ['thin', 'light'],
+				треугольник: ['triangle'],
+				ромб: ['diamond'],
+				шестиугольник: ['hexagon'],
+				прямоугольник: ['rectangle'],
+				восьмиугольник: ['octagon'],
 				большой: ['large', 'big'],
 				маленький: ['small', 'mini'],
+				новый: ['new'],
+				пустая: ['empty'],
 			};
 
 			// Converts Russian query words to groups of English alternatives.
@@ -1626,18 +1869,18 @@
 				const total = globalResults.length;
 				const colls = Object.keys(matchCounts).length;
 				main.innerHTML = `
-      <div class="toolbar">
-        <h2>«${escapeHtml(q)}»</h2>
-        <span class="meta" id="global-count-label">${total.toLocaleString()} иконок в ${colls} наборах…</span>
-        <div class="size-btns">
-          <button class="size-btn ${iconSize === 'small' ? 'active' : ''}" data-size="small">S</button>
-          <button class="size-btn ${iconSize === 'medium' ? 'active' : ''}" data-size="medium">M</button>
-          <button class="size-btn ${iconSize === 'large' ? 'active' : ''}" data-size="large">L</button>
-        </div>
-      </div>
-      <div id="grid" class="${iconSize}"></div>
-      <div id="sentinel"></div>
-    `;
+			    <div class="toolbar">
+			      <h2>«${escapeHtml(q)}»</h2>
+			      <span class="meta" id="global-count-label">${total.toLocaleString()} иконок в ${colls} наборах…</span>
+			      <div class="size-btns">
+			        <button class="size-btn ${iconSize === 'small' ? 'active' : ''}" data-size="small">S</button>
+			        <button class="size-btn ${iconSize === 'medium' ? 'active' : ''}" data-size="medium">M</button>
+			        <button class="size-btn ${iconSize === 'large' ? 'active' : ''}" data-size="large">L</button>
+			      </div>
+			    </div>
+			    <div id="grid" class="${iconSize}"></div>
+			    <div id="sentinel"></div>
+			  `;
 				main.querySelectorAll('.size-btn').forEach((btn) =>
 					btn.addEventListener('click', () => {
 						iconSize = btn.dataset.size;
@@ -1685,10 +1928,10 @@
 					tile.className = 'tile';
 					tile.title = `${prefix}:${name}`;
 					tile.innerHTML = `
-      <svg viewBox="0 0 ${iw} ${ih}" xmlns="http://www.w3.org/2000/svg">${icon.body || ''}</svg>
-      <div class="iname">${name}</div>
-      <div class="iprefix">${prefix}</div>
-    `;
+			    <svg viewBox="0 0 ${iw} ${ih}" xmlns="http://www.w3.org/2000/svg">${icon.body || ''}</svg>
+			    <div class="iname">${name}</div>
+			    <div class="iprefix">${prefix}</div>
+			  `;
 					tile.addEventListener('click', () => {
 						currentPrefix = prefix;
 						currentW = w;
@@ -2189,8 +2432,8 @@
 					t = document.createElement('div');
 					t.id = 'toast';
 					t.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
-      background:#333;color:#fff;padding:8px 20px;border-radius:8px;z-index:999;font-size:13px;
-      pointer-events:none;transition:opacity .25s`;
+			    background:#333;color:#fff;padding:8px 20px;border-radius:8px;z-index:999;font-size:13px;
+			    pointer-events:none;transition:opacity .25s`;
 					document.body.appendChild(t);
 				}
 				t.textContent = msg;
