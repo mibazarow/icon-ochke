@@ -336,18 +336,6 @@
 			.modal-close:hover {
 				color: var(--white);
 			}
-			.modal-preview {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				background: var(--surface-alt);
-				border-radius: 8px;
-				padding: 24px;
-			}
-			.modal-preview svg {
-				width: 80px;
-				height: 80px;
-			}
 			.modal-actions {
 				display: flex;
 				flex-wrap: wrap;
@@ -417,6 +405,220 @@
 				background: rgba(108, 99, 255, 0.2);
 				color: var(--accent);
 				margin-left: 6px;
+			}
+
+			/* ─── Color Picker ──────────────────── */
+			.cp-row {
+				display: flex;
+				gap: 14px;
+				align-items: stretch;
+			}
+			.modal-preview {
+				flex-shrink: 0;
+				width: 140px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				border-radius: 8px;
+				background-image:
+					linear-gradient(45deg, #2a2d40 25%, transparent 25%),
+					linear-gradient(-45deg, #2a2d40 25%, transparent 25%),
+					linear-gradient(45deg, transparent 75%, #2a2d40 75%),
+					linear-gradient(-45deg, transparent 75%, #2a2d40 75%);
+				background-color: #1c1f2e;
+				background-size: 16px 16px;
+				background-position:
+					0 0,
+					0 8px,
+					8px -8px,
+					-8px 0;
+				border: 1px solid var(--border);
+			}
+			html[data-theme='light'] .modal-preview {
+				background-image:
+					linear-gradient(45deg, #d8daf0 25%, transparent 25%),
+					linear-gradient(-45deg, #d8daf0 25%, transparent 25%),
+					linear-gradient(45deg, transparent 75%, #d8daf0 75%),
+					linear-gradient(-45deg, transparent 75%, #d8daf0 75%);
+				background-color: #eceef8;
+			}
+			.modal-preview svg {
+				width: 96px;
+				height: 96px;
+			}
+			.cp-section {
+				flex: 1;
+				display: flex;
+				gap: 12px;
+				align-items: flex-start;
+				background: var(--surface-alt);
+				border-radius: 8px;
+				padding: 12px;
+				min-width: 0;
+			}
+			.cp-wheel-wrap {
+				position: relative;
+				flex-shrink: 0;
+				width: 120px;
+				height: 120px;
+			}
+			#cp-wheel {
+				display: block;
+				border-radius: 50%;
+				cursor: crosshair;
+				touch-action: none;
+				width: 120px;
+				height: 120px;
+			}
+			.cp-cursor {
+				position: absolute;
+				width: 12px;
+				height: 12px;
+				border: 2px solid #fff;
+				border-radius: 50%;
+				transform: translate(-50%, -50%);
+				pointer-events: none;
+				box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.8);
+				top: 50%;
+				left: 50%;
+			}
+			.cp-right {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				min-width: 0;
+			}
+			.cp-row-label {
+				font-size: 10px;
+				font-weight: 700;
+				color: var(--muted);
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+			}
+			.cp-light-track {
+				position: relative;
+				height: 16px;
+				border-radius: 8px;
+				background: linear-gradient(to right, #000, #6c63ff, #fff);
+				box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+			}
+			#cp-light {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				-webkit-appearance: none;
+				appearance: none;
+				background: transparent;
+				outline: none;
+				cursor: pointer;
+				margin: 0;
+			}
+			#cp-light::-webkit-slider-thumb {
+				-webkit-appearance: none;
+				width: 20px;
+				height: 20px;
+				border-radius: 50%;
+				background: #fff;
+				border: 2px solid rgba(0, 0, 0, 0.3);
+				cursor: pointer;
+				box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+				margin-top: -2px;
+			}
+			#cp-light::-moz-range-thumb {
+				width: 16px;
+				height: 16px;
+				border-radius: 50%;
+				background: #fff;
+				border: 2px solid rgba(0, 0, 0, 0.3);
+				cursor: pointer;
+			}
+			#cp-light::-webkit-slider-runnable-track {
+				background: transparent;
+				height: 16px;
+			}
+			#cp-light::-moz-range-track {
+				background: transparent;
+				height: 16px;
+			}
+			.cp-presets {
+				display: flex;
+				gap: 6px;
+				flex-wrap: wrap;
+				align-items: center;
+			}
+			.cp-preset {
+				width: 22px;
+				height: 22px;
+				border-radius: 50%;
+				cursor: pointer;
+				border: 2px solid transparent;
+				flex-shrink: 0;
+				transition:
+					border-color 0.15s,
+					transform 0.15s;
+				box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+			}
+			.cp-preset:hover {
+				transform: scale(1.2);
+			}
+			.cp-preset.cp-active {
+				border-color: var(--accent);
+				transform: scale(1.2);
+			}
+			.cp-hex-row {
+				display: flex;
+				gap: 6px;
+				align-items: center;
+			}
+			.cp-swatch-box {
+				width: 26px;
+				height: 26px;
+				border-radius: 5px;
+				border: 1px solid var(--border);
+				flex-shrink: 0;
+				background-image:
+					linear-gradient(45deg, #555 25%, transparent 25%),
+					linear-gradient(-45deg, #555 25%, transparent 25%),
+					linear-gradient(45deg, transparent 75%, #555 75%),
+					linear-gradient(-45deg, transparent 75%, #555 75%);
+				background-size: 8px 8px;
+				background-position:
+					0 0,
+					0 4px,
+					4px -4px,
+					-4px 0;
+				position: relative;
+			}
+			.cp-swatch-inner {
+				position: absolute;
+				inset: 0;
+				border-radius: 4px;
+			}
+			#cp-hex {
+				flex: 1;
+				min-width: 0;
+				padding: 5px 8px;
+				background: var(--surface-code);
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				color: var(--text);
+				font-size: 12px;
+				font-family: 'JetBrains Mono', monospace;
+				outline: none;
+			}
+			#cp-hex:focus {
+				border-color: var(--accent);
+			}
+			#cp-hex::placeholder {
+				color: var(--muted);
+			}
+			#cp-reset {
+				padding: 5px 10px;
+				font-size: 12px;
+				white-space: nowrap;
+				flex-shrink: 0;
 			}
 
 			/* ─── Theme Toggle ───────────────────────── */
@@ -603,51 +805,57 @@
 						×
 					</button>
 				</div>
-				<div class="modal-preview" id="m-preview"></div>
+				<div class="cp-row">
+					<div class="modal-preview" id="m-preview"></div>
 
-				<!-- Color Picker -->
-				<div class="cp-section">
-					<div class="cp-wheel-wrap">
-						<canvas id="cp-wheel" width="130" height="130"></canvas>
-						<div class="cp-cursor" id="cp-cursor"></div>
-					</div>
-					<div class="cp-right">
-						<div class="cp-row-label">Светлость</div>
-						<div class="cp-light-track">
-							<input
-								type="range"
-								id="cp-light"
-								min="5"
-								max="95"
-								value="50"
-							/>
+					<!-- Color Picker -->
+					<div class="cp-section">
+						<div class="cp-wheel-wrap">
+							<canvas
+								id="cp-wheel"
+								width="130"
+								height="130"
+							></canvas>
+							<div class="cp-cursor" id="cp-cursor"></div>
 						</div>
-						<div class="cp-row-label" style="margin-top: 2px">
-							Быстрый выбор
-						</div>
-						<div class="cp-presets" id="cp-presets"></div>
-						<div class="cp-hex-row">
-							<div class="cp-swatch-box">
-								<div
-									class="cp-swatch-inner"
-									id="cp-swatch"
-								></div>
+						<div class="cp-right">
+							<div class="cp-row-label">Светлость</div>
+							<div class="cp-light-track" id="cp-light-track">
+								<input
+									type="range"
+									id="cp-light"
+									min="5"
+									max="95"
+									value="50"
+								/>
 							</div>
-							<input
-								type="text"
-								id="cp-hex"
-								maxlength="7"
-								placeholder="#rrggbb"
-								spellcheck="false"
-								autocomplete="off"
-							/>
-							<button
-								class="btn btn-secondary"
-								id="cp-reset"
-								title="Сброс — оригинальные цвета"
-							>
-								Сброс
-							</button>
+							<div class="cp-row-label" style="margin-top: 2px">
+								Быстрый выбор
+							</div>
+							<div class="cp-presets" id="cp-presets"></div>
+							<div class="cp-hex-row">
+								<div class="cp-swatch-box">
+									<div
+										class="cp-swatch-inner"
+										id="cp-swatch"
+									></div>
+								</div>
+								<input
+									type="text"
+									id="cp-hex"
+									maxlength="7"
+									placeholder="#rrggbb"
+									spellcheck="false"
+									autocomplete="off"
+								/>
+								<button
+									class="btn btn-secondary"
+									id="cp-reset"
+									title="Сброс — оригинальные цвета"
+								>
+									Сброс
+								</button>
+							</div>
 						</div>
 					</div>
 				</div>
