@@ -1252,12 +1252,244 @@
 					.replace(/"/g, '&quot;');
 			}
 
-			function computeMatchesFromCache(q) {
+			// ─── Russian search dictionary ───────────────────────────────
+			const RU_MAP = {
+				// Навигация и стрелки
+				стрелка: ['arrow'],
+				стрелки: ['arrow'],
+				влево: ['left'],
+				вправо: ['right'],
+				вверх: ['up'],
+				вниз: ['down'],
+				назад: ['back', 'previous', 'left'],
+				вперёд: ['forward', 'next', 'right'],
+				вперед: ['forward', 'next', 'right'],
+				// Общий UI
+				дом: ['home'],
+				домой: ['home'],
+				поиск: ['search'],
+				найти: ['search'],
+				меню: ['menu', 'hamburger'],
+				настройки: ['settings', 'gear', 'cog'],
+				настройка: ['settings', 'gear'],
+				параметры: ['settings', 'options'],
+				фильтр: ['filter'],
+				сортировка: ['sort'],
+				закладка: ['bookmark'],
+				тег: ['tag', 'label'],
+				// Пользователи
+				пользователь: ['user', 'person', 'account'],
+				юзер: ['user', 'person'],
+				люди: ['people', 'users', 'group'],
+				человек: ['person', 'user'],
+				группа: ['group', 'team', 'users'],
+				команда: ['team', 'group'],
+				аватар: ['avatar', 'user'],
+				профиль: ['profile', 'user', 'account'],
+				аккаунт: ['account', 'user'],
+				// Коммуникации
+				сообщение: ['message', 'chat', 'comment'],
+				сообщения: ['message', 'chat'],
+				почта: ['mail', 'email', 'envelope'],
+				письмо: ['mail', 'email', 'envelope'],
+				уведомление: ['notification', 'bell'],
+				уведомления: ['notification', 'bell'],
+				звонок: ['call', 'phone'],
+				телефон: ['phone', 'call'],
+				чат: ['chat', 'message'],
+				комментарий: ['comment', 'chat'],
+				// Действия
+				добавить: ['add', 'plus', 'create'],
+				создать: ['create', 'add', 'plus', 'new'],
+				удалить: ['delete', 'trash', 'remove'],
+				редактировать: ['edit', 'pencil', 'pen'],
+				изменить: ['edit', 'pencil'],
+				сохранить: ['save', 'floppy'],
+				скачать: ['download'],
+				загрузить: ['upload'],
+				поделиться: ['share'],
+				копировать: ['copy'],
+				вставить: ['paste'],
+				вырезать: ['cut'],
+				отменить: ['undo'],
+				повторить: ['redo'],
+				обновить: ['refresh', 'reload'],
+				обновление: ['refresh', 'update', 'sync'],
+				синхронизация: ['sync', 'refresh'],
+				синхронизировать: ['sync'],
+				открыть: ['open', 'launch'],
+				закрыть: ['close'],
+				отправить: ['send'],
+				печать: ['print', 'printer'],
+				импорт: ['import'],
+				экспорт: ['export'],
+				// Файлы
+				файл: ['file', 'document'],
+				файлы: ['files'],
+				папка: ['folder', 'directory'],
+				папки: ['folder'],
+				документ: ['document', 'file'],
+				документы: ['documents'],
+				архив: ['archive', 'zip'],
+				текст: ['text', 'type'],
+				// Медиа
+				фото: ['photo', 'image', 'picture'],
+				фотография: ['photo', 'image'],
+				изображение: ['image', 'picture', 'photo'],
+				картинка: ['image', 'picture'],
+				видео: ['video', 'film', 'movie'],
+				музыка: ['music', 'audio'],
+				звук: ['audio', 'sound', 'volume'],
+				наушники: ['headphones', 'headset'],
+				динамик: ['speaker', 'volume'],
+				микрофон: ['microphone', 'mic'],
+				камера: ['camera'],
+				воспроизведение: ['play'],
+				пауза: ['pause'],
+				стоп: ['stop'],
+				громкость: ['volume'],
+				// Безопасность
+				замок: ['lock', 'security'],
+				разблокировать: ['unlock'],
+				ключ: ['key', 'password'],
+				пароль: ['password', 'key', 'lock'],
+				безопасность: ['security', 'shield', 'lock'],
+				щит: ['shield', 'security'],
+				// Статус
+				галочка: ['check', 'tick', 'success'],
+				готово: ['check', 'done', 'success'],
+				ошибка: ['error', 'alert', 'warning'],
+				предупреждение: ['warning', 'alert'],
+				информация: ['info', 'information'],
+				помощь: ['help', 'question'],
+				вопрос: ['question', 'help'],
+				успех: ['success', 'check'],
+				загрузка: ['loading', 'spinner', 'progress'],
+				// Объекты
+				звезда: ['star', 'favorite'],
+				сердце: ['heart', 'like', 'love'],
+				глаз: ['eye', 'view', 'show'],
+				скрыть: ['hide', 'eye-off'],
+				лампочка: ['bulb', 'idea', 'light'],
+				идея: ['idea', 'bulb', 'light'],
+				флаг: ['flag'],
+				// Время
+				время: ['time', 'clock'],
+				часы: ['clock', 'time', 'watch'],
+				календарь: ['calendar', 'date'],
+				история: ['history', 'clock'],
+				// Местоположение
+				карта: ['map'],
+				местоположение: ['location', 'pin', 'marker'],
+				адрес: ['location', 'address', 'pin'],
+				глобус: ['globe', 'world', 'earth'],
+				мир: ['world', 'globe'],
+				земля: ['earth', 'globe'],
+				// Финансы
+				деньги: ['money', 'coin', 'dollar'],
+				монета: ['coin', 'money'],
+				банк: ['bank'],
+				кошелёк: ['wallet'],
+				кошелек: ['wallet'],
+				корзина: ['cart', 'basket', 'trash'],
+				магазин: ['shop', 'store', 'cart'],
+				покупки: ['shopping', 'cart'],
+				покупка: ['shopping', 'cart'],
+				подарок: ['gift'],
+				// Устройства
+				компьютер: ['computer', 'desktop'],
+				ноутбук: ['laptop', 'computer'],
+				монитор: ['monitor', 'display', 'screen'],
+				телевизор: ['tv', 'television'],
+				планшет: ['tablet'],
+				смартфон: ['smartphone', 'mobile', 'phone'],
+				мобильный: ['mobile', 'phone'],
+				клавиатура: ['keyboard'],
+				мышь: ['mouse'],
+				принтер: ['printer', 'print'],
+				// Интерфейс
+				список: ['list'],
+				сетка: ['grid'],
+				таблица: ['table', 'grid'],
+				вкладка: ['tab'],
+				панель: ['panel', 'sidebar', 'toolbar'],
+				кнопка: ['button'],
+				переключатель: ['toggle', 'switch'],
+				слайдер: ['slider', 'range'],
+				форма: ['form', 'input'],
+				// Природа и погода
+				солнце: ['sun', 'sunny'],
+				луна: ['moon', 'night'],
+				облако: ['cloud'],
+				дождь: ['rain'],
+				снег: ['snow', 'snowflake'],
+				огонь: ['fire', 'flame'],
+				вода: ['water'],
+				// Транспорт
+				самолёт: ['plane', 'airplane', 'flight'],
+				самолет: ['plane', 'airplane', 'flight'],
+				автомобиль: ['car'],
+				машина: ['car'],
+				велосипед: ['bike', 'bicycle'],
+				поезд: ['train'],
+				корабль: ['ship', 'boat'],
+				ракета: ['rocket'],
+				// Аналитика
+				график: ['chart', 'graph'],
+				диаграмма: ['chart', 'diagram'],
+				аналитика: ['analytics', 'chart'],
+				статистика: ['chart', 'statistics'],
+				тренд: ['trend'],
+				// Разработка
+				код: ['code', 'terminal'],
+				терминал: ['terminal', 'console'],
+				сервер: ['server', 'database'],
+				база: ['database'],
+				данные: ['data', 'database'],
+				// Модификаторы
+				плюс: ['plus', 'add'],
+				минус: ['minus', 'remove'],
+				крест: ['cross', 'x', 'close'],
+				крестик: ['cross', 'x', 'close'],
+				круглый: ['circle', 'round'],
+				квадратный: ['square'],
+				контур: ['outline'],
+				контурный: ['outline'],
+				заполненный: ['filled', 'solid'],
+				тонкий: ['thin', 'light'],
+				большой: ['large', 'big'],
+				маленький: ['small', 'mini'],
+			};
+
+			// Converts Russian query words to groups of English alternatives.
+			// Returns null for non-Cyrillic queries (use original search).
+			// Returns [ [en1a, en1b], [en2a] ] — icon must satisfy ALL groups (AND),
+			// each group is OR: (en1a OR en1b) AND (en2a).
+			function ruToGroups(q) {
+				if (!/[\u0400-\u04ff]/.test(q)) return null;
+				const groups = [];
+				for (const word of q.split(/\s+/).filter(Boolean)) {
+					const trans = RU_MAP[word];
+					if (trans) groups.push(trans);
+					// unknown Russian word → skip (don't block results)
+				}
+				return groups.length ? groups : null;
+			}
+
+			function iconMatchesQuery(name, q, ruGroups) {
+				if (ruGroups)
+					return ruGroups.every((alts) =>
+						alts.some((e) => name.includes(e))
+					);
+				return name.includes(q);
+			}
+
+			function computeMatchesFromCache(q, ruGroups) {
 				matchCounts = {};
 				globalResults = [];
 				for (const [prefix, cached] of Object.entries(collCache)) {
 					const hits = Object.keys(cached.icons).filter((n) =>
-						n.includes(q)
+						iconMatchesQuery(n, q, ruGroups)
 					);
 					if (hits.length) {
 						matchCounts[prefix] = hits.length;
@@ -1276,6 +1508,7 @@
 
 			async function enterGlobalSearch(query) {
 				const q = query.toLowerCase().trim();
+				const ruGroups = ruToGroups(q);
 				if (!q) {
 					exitGlobalSearch();
 					return;
@@ -1284,7 +1517,7 @@
 				activeQuery = q;
 				globalRenderedCount = 0;
 
-				computeMatchesFromCache(q);
+				computeMatchesFromCache(q, ruGroups);
 				renderGlobalView(q);
 				renderSidebar(
 					document.getElementById('coll-search').value.trim()
@@ -1332,7 +1565,7 @@
 								collCache[prefix] = { icons, w, h };
 
 								const hits = Object.keys(icons).filter((n) =>
-									n.includes(q)
+									iconMatchesQuery(n, q, ruGroups)
 								);
 								if (hits.length) {
 									matchCounts[prefix] = hits.length;
